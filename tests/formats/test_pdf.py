@@ -73,11 +73,11 @@ class PdfFormatTest(unittest.TestCase):
             ("0", "0", "300"),
         ))
 
-        self.assertEqual(("C angle", "γ 0°", "γ 45°", "γ 90°"), headers)
+        self.assertEqual(("", "0°", "45°", "90°"), headers)
         self.assertEqual(
             (
-                ("0", "300", "", "20"),
-                ("90", "", "150", ""),
+                ("C0", "300", "", "20"),
+                ("C90", "", "150", ""),
             ),
             rows,
         )
@@ -89,7 +89,7 @@ class PdfFormatTest(unittest.TestCase):
         )
 
         headers, rows = build_intensity_table(intensity_values)
-        shown_angles = [float(header[2:-1]) for header in headers[1:]]
+        shown_angles = [float(header[:-1]) for header in headers[1:]]
 
         self.assertEqual(MAX_GAMMA_ANGLES + 1, len(headers))
         self.assertEqual(0, shown_angles[0])

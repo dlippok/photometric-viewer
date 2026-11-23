@@ -122,9 +122,9 @@ def build_intensity_table(
         for c_angle, gamma, intensity in intensity_values
     }
 
-    headers = ("C angle",) + tuple(f"γ {gamma}°" for gamma in gamma_angles)
+    headers = ("",) + tuple(f"{gamma}°" for gamma in gamma_angles)
     rows = tuple(
-        (c_angle,) + tuple(values.get((c_angle, gamma), "") for gamma in gamma_angles)
+        (f"C{c_angle}",) + tuple(values.get((c_angle, gamma), "") for gamma in gamma_angles)
         for c_angle in c_angles
     )
     return headers, rows
