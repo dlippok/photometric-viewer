@@ -5,6 +5,7 @@ import cairo
 
 from photometric_viewer.formats.pdf import (
     PDF_PAGE_SIZES,
+    build_intensity_table,
     create_pdf_surface,
     export_photometry,
     extract_report_data,
@@ -64,6 +65,22 @@ class PdfFormatTest(unittest.TestCase):
         self.assertEqual((), report.direct_ratios)
         self.assertEqual((), report.intensity_values)
 
+    def test_build_intensity_table_pivots_gamma_columns_and_c_angle_rows(self):
+        headers, rows = build_intensity_table((
+            ("90", "45", "150"),
+            ("0", "90", "20"),
+            ("0", "0", "300"),
+        ))
+
+        self.assertEqual(("C angle", "γ 0°", "γ 45°", "γ 90°"), headers)
+        self.assertEqual(
+            (
+                ("0", "300", "", "20"),
+                ("90", "", "150", ""),
+            ),
+            rows,
+        )
+
     def test_export_photometry_creates_a_pdf(self):
         output = export_photometry(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
 
@@ -94,6 +111,24 @@ class PdfFormatTest(unittest.TestCase):
         self.assertGreater(paginator.page_number, 1)
         self.assertLessEqual(paginator.y, paginator.content_bottom)
 
+        surface.finish()
+        self.assertTrue(output.getvalue().startswith(b"%PDF-"))
+
+    def test_paginator_draws_intensity_table_across_pages(self):
+        output = io.BytesIO()
+        surface = create_pdf_surface(output, PdfPageSize.A4)
+        paginator = PdfPaginator(cairo.Context(surface), PdfPageSize.A4)
+
+        paginator.draw_table(
+            ("C angle",) + tuple(f"γ {index}°" for index in range(0, 181, 5)),
+            tuple(
+                (str(c_angle),) + tuple(str(c_angle + gamma) for gamma in range(0, 181, 5))
+                for c_angle in range(0, 360, 10)
+            ),
+        )
+
+        self.assertGreater(paginator.page_number, 1)
+        self.assertLessEqual(paginator.y, paginator.content_bottom)
         surface.finish()
         self.assertTrue(output.getvalue().startswith(b"%PDF-"))
 

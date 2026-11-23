@@ -102,6 +102,24 @@ def extract_report_data(luminaire: Luminaire) -> PdfReportData:
     )
 
 
+def build_intensity_table(
+    intensity_values: tuple[tuple[str, str, str], ...],
+) -> tuple[tuple[str, ...], tuple[tuple[str, ...], ...]]:
+    c_angles = sorted({c_angle for c_angle, _, _ in intensity_values}, key=float)
+    gamma_angles = sorted({gamma for _, gamma, _ in intensity_values}, key=float)
+    values = {
+        (c_angle, gamma): intensity
+        for c_angle, gamma, intensity in intensity_values
+    }
+
+    headers = ("C angle",) + tuple(f"γ {gamma}°" for gamma in gamma_angles)
+    rows = tuple(
+        (c_angle,) + tuple(values.get((c_angle, gamma), "") for gamma in gamma_angles)
+        for c_angle in c_angles
+    )
+    return headers, rows
+
+
 def _properties(items) -> tuple[PdfProperty, ...]:
     return tuple(
         PdfProperty(str(name), str(value))
@@ -181,11 +199,11 @@ def export_photometry(luminaire: Luminaire) -> bytes:
             paginator.draw_text(f"Room index {index}: {ratio}")
         paginator.draw_rule()
     if options.sections & {PdfReportSection.INTENSITY_VALUES}:
-        paginator.draw_text("Intensity values", bold=True, spacing_after=4)
-        paginator.draw_text("C angle | Gamma angle | Intensity (cd or cd/klm)", bold=True)
-        for c_angle, gamma_angle, intensity in report.intensity_values:
-            paginator.draw_text(f"{c_angle} | {gamma_angle} | {intensity}")
-        paginator.draw_rule()
+        if report.intensity_values:
+            paginator.draw_text("Intensity values", bold=True, spacing_after=8)
+            headers, rows = build_intensity_table(report.intensity_values)
+            paginator.draw_table(headers, rows)
+            paginator.draw_rule()
     if options.sections & {PdfReportSection.LIGHT_DISTRIBUTION_DIAGRAM}:
         paginator.draw_text("Light distribution curve", bold=True, spacing_after=8)
         paginator.draw_frame_with_text("LDC goes here")

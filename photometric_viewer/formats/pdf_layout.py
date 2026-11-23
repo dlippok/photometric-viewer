@@ -15,6 +15,9 @@ PAGE_MARGIN = 40
 HEADER_FONT_SIZE = 8
 BODY_FONT_SIZE = 10
 FOOTER_FONT_SIZE = 8
+TABLE_FONT_SIZE = 8
+TABLE_MIN_COLUMN_WIDTH = 28
+TABLE_CELL_PADDING = 4
 HEADER_PADDING = 8
 FOOTER_PADDING = 8
 
@@ -173,6 +176,121 @@ class PdfPaginator:
         PangoCairo.show_layout(self.context, layout)
         self.context.restore()
         self.y += height + 12
+
+    def draw_table(
+        self,
+        headers: tuple[str, ...],
+        rows: tuple[tuple[str, ...], ...],
+        min_column_width: float = TABLE_MIN_COLUMN_WIDTH,
+    ):
+        if not headers or not rows:
+            return
+        if any(len(row) != len(headers) for row in rows):
+            raise ValueError("Every table row must have the same number of cells as its header")
+
+        first_column_width = max(min_column_width, min(72, self.content_width * 0.25))
+        data_column_width = self.content_width - first_column_width
+        if data_column_width < min_column_width:
+            raise ValueError("Page width is too small to render the table")
+        columns_per_band = max(1, int(data_column_width // min_column_width))
+
+        for start in range(1, len(headers), columns_per_band):
+            end = min(start + columns_per_band, len(headers))
+            band_headers = (headers[0],) + headers[start:end]
+            band_rows = tuple((row[0],) + row[start:end] for row in rows)
+            if start > 1:
+                self._begin_page()
+            self._draw_table_band(
+                band_headers,
+                band_rows,
+                first_column_width,
+                TABLE_FONT_SIZE,
+            )
+
+    def _draw_table_band(
+        self,
+        headers: tuple[str, ...],
+        rows: tuple[tuple[str, ...], ...],
+        first_column_width: float,
+        font_size: float,
+    ):
+        data_column_width = (self.content_width - first_column_width) / (len(headers) - 1)
+        column_widths = (first_column_width,) + (data_column_width,) * (len(headers) - 1)
+
+        def measure_row(cells, bold=False):
+            return max(
+                (
+                    sum(line.height for line in wrap_text(
+                        self.context,
+                        cell,
+                        width - TABLE_CELL_PADDING * 2,
+                        font_size,
+                        bold,
+                    ))
+                    for cell, width in zip(cells, column_widths)
+                ),
+                default=font_size * 1.2,
+            ) + TABLE_CELL_PADDING * 2
+
+        header_height = measure_row(headers, bold=True)
+        if header_height + TABLE_CELL_PADDING * 2 > self.content_height:
+            raise ValueError("Table headers exceed the available page content height")
+
+        def draw_row(cells, height, bold=False, background=None):
+            x = self.content_left
+            for cell, width in zip(cells, column_widths):
+                if background:
+                    self.context.save()
+                    self.context.set_source_rgb(*background)
+                    self.context.rectangle(x, self.y, width, height)
+                    self.context.fill()
+                    self.context.restore()
+
+                self.context.save()
+                self.context.set_source_rgb(0.75, 0.75, 0.75)
+                self.context.set_line_width(0.4)
+                self.context.rectangle(x, self.y, width, height)
+                self.context.stroke()
+                self.context.restore()
+
+                lines = wrap_text(
+                    self.context,
+                    cell,
+                    width - TABLE_CELL_PADDING * 2,
+                    font_size,
+                    bold,
+                )
+                text_y = self.y + TABLE_CELL_PADDING
+                for line in lines:
+                    self._show_text(
+                        line.text,
+                        x + TABLE_CELL_PADDING,
+                        text_y,
+                        font_size,
+                        bold,
+                    )
+                    text_y += line.height
+                x += width
+            self.y += height
+
+        def draw_header():
+            draw_row(headers, header_height, bold=True, background=(0.92, 0.92, 0.92))
+
+        if self.y + header_height > self.content_bottom:
+            self._begin_page()
+        draw_header()
+
+        for row in rows:
+            row_height = measure_row(row)
+            if row_height + header_height > self.content_height:
+                raise ValueError("A table row exceeds the available page content height")
+            if self.y + row_height > self.content_bottom:
+                self._begin_page()
+                draw_header()
+            draw_row(row, row_height)
+
+        if self.y + 8 <= self.content_bottom:
+            self.y += 8
 
     def _ensure_space(self, height: float):
         if height > self.content_height:
