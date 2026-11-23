@@ -1,3 +1,4 @@
+import io
 from dataclasses import dataclass
 from typing import BinaryIO
 
@@ -144,3 +145,59 @@ def _extract_geometry(luminaire: Luminaire) -> tuple[PdfProperty, ...]:
         ))
 
     return _properties(properties)
+
+
+def export_photometry(luminaire: Luminaire) -> bytes:
+    from photometric_viewer.formats.pdf_layout import PdfPaginator
+    from photometric_viewer.model.pdf import PdfReportOptions, PdfReportSection
+
+    options = PdfReportOptions.for_luminaire(luminaire)
+    if not options.title:
+        options.title = "Photometric report"
+
+    report = extract_report_data(luminaire)
+    output = io.BytesIO()
+    surface = create_pdf_surface(output, options.page_size)
+    surface.set_metadata(cairo.PDF_METADATA_TITLE, options.title)
+    context = cairo.Context(surface)
+    paginator = PdfPaginator(context, options.page_size)
+
+    paginator.draw_text(options.title, font_size=20, bold=True, spacing_after=16)
+
+    if options.sections & {PdfReportSection.HEADER}:
+        _draw_properties(paginator, "Luminaire", report.header)
+    if options.sections & {PdfReportSection.PHOTOMETRIC_PROPERTIES}:
+        _draw_properties(paginator, "Photometric properties", report.photometric_properties)
+    if options.sections & {PdfReportSection.LAMPS_AND_BALLASTS}:
+        for index, properties in enumerate(report.lamps_and_ballasts, start=1):
+            _draw_properties(paginator, f"Lamp and ballast {index}", properties)
+    if options.sections & {PdfReportSection.ADDITIONAL_PROPERTIES}:
+        _draw_properties(paginator, "Additional properties", report.additional_properties)
+    if options.sections & {PdfReportSection.GEOMETRY}:
+        _draw_properties(paginator, "Geometry", report.geometry)
+    if options.sections & {PdfReportSection.DIRECT_RATIOS}:
+        paginator.draw_text("Direct ratios for room indices", bold=True, spacing_after=4)
+        for index, ratio in report.direct_ratios:
+            paginator.draw_text(f"Room index {index}: {ratio}")
+        paginator.draw_rule()
+    if options.sections & {PdfReportSection.INTENSITY_VALUES}:
+        paginator.draw_text("Intensity values", bold=True, spacing_after=4)
+        paginator.draw_text("C angle | Gamma angle | Intensity (cd or cd/klm)", bold=True)
+        for c_angle, gamma_angle, intensity in report.intensity_values:
+            paginator.draw_text(f"{c_angle} | {gamma_angle} | {intensity}")
+        paginator.draw_rule()
+    if options.sections & {PdfReportSection.LIGHT_DISTRIBUTION_DIAGRAM}:
+        paginator.draw_text("Light distribution curve", bold=True, spacing_after=8)
+        paginator.draw_frame_with_text("LDC goes here")
+
+    surface.finish()
+    return output.getvalue()
+
+
+def _draw_properties(paginator, heading: str, properties: tuple[PdfProperty, ...]):
+    if not properties:
+        return
+    paginator.draw_text(heading, bold=True, spacing_after=4, keep_with_next=8)
+    for property in properties:
+        paginator.draw_text(f"{property.name}: {property.value}")
+    paginator.draw_rule()

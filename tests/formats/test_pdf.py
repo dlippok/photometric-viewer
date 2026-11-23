@@ -6,6 +6,7 @@ import cairo
 from photometric_viewer.formats.pdf import (
     PDF_PAGE_SIZES,
     create_pdf_surface,
+    export_photometry,
     extract_report_data,
 )
 from photometric_viewer.formats.pdf_layout import PdfPaginator, wrap_text
@@ -62,6 +63,12 @@ class PdfFormatTest(unittest.TestCase):
         self.assertEqual((), report.photometric_properties)
         self.assertEqual((), report.direct_ratios)
         self.assertEqual((), report.intensity_values)
+
+    def test_export_photometry_creates_a_pdf(self):
+        output = export_photometry(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
+
+        self.assertTrue(output.startswith(b"%PDF-"))
+        self.assertGreater(len(output), 1000)
 
     def test_wrap_text_preserves_unicode_text(self):
         _, context = create_context()

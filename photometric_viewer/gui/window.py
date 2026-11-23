@@ -9,6 +9,7 @@ from gi.repository.Gtk import FileChooserDialog, DropTarget
 import photometric_viewer.formats.csv
 import photometric_viewer.formats.format_json
 import photometric_viewer.formats.png
+import photometric_viewer.formats.pdf
 import photometric_viewer.formats.svg
 from photometric_viewer.gui.dialogs.shortcuts import ShortcutsWindow
 from photometric_viewer.photometry.common import import_from_file
@@ -36,7 +37,7 @@ from photometric_viewer.gui.widgets.external_file_change_toast import ExternalFi
 from photometric_viewer.model.luminaire import Luminaire
 from photometric_viewer.profiling.decorators import profiled
 from photometric_viewer.utils.gi.GSettings import SettingsManager
-from photometric_viewer.utils.gi.gio import gio_file_stream, write_string
+from photometric_viewer.utils.gi.gio import gio_file_stream, write_bytes, write_string
 from photometric_viewer.photometry.validation import ValidationIssueBase
 
 
@@ -114,6 +115,10 @@ class MainWindow(Adw.ApplicationWindow):
         self.csv_export_file_chooser = ExportFileChooser.for_csv(transient_for=self)
         self.csv_export_file_chooser.connect("response", self.on_export_csv_response)
 
+        self.pdf_export_file_chooser = ExportFileChooser.for_pdf(transient_for=self)
+        self.pdf_export_file_chooser.set_current_name("photometry.pdf")
+        self.pdf_export_file_chooser.connect("response", self.on_export_pdf_response)
+
         self.set_content(self.toast_overlay)
 
         self.drop_target = DropTarget(
@@ -146,6 +151,7 @@ class MainWindow(Adw.ApplicationWindow):
                 ("toggle_sidebar", self.on_toggle_sidebar),
                 ("goto_line", self.on_goto_line),
                 ("show_issues", self.on_show_issues),
+                ("export_pdf", self.on_export_pdf),
                 ("close", self.on_close)
             ]
         )
@@ -260,6 +266,29 @@ class MainWindow(Adw.ApplicationWindow):
         write_string(file, data)
         self.show_banner(_("Exported as {}").format(file.get_basename()))
 
+    def on_export_pdf(self, *args):
+        if not self.opened_photometry:
+            self.navigation_view.replace([self.empty_page])
+            self.is_empty = True
+            return
+
+        self.pdf_export_file_chooser.show()
+
+    def on_export_pdf_response(self, dialog: FileChooserDialog, response):
+        if response != Gtk.ResponseType.ACCEPT:
+            return
+        if not self.opened_photometry:
+            return
+
+        try:
+            file: Gio.File = dialog.get_file()
+            data = photometric_viewer.formats.pdf.export_photometry(self.opened_photometry)
+            write_bytes(file, data)
+            self.show_banner(_("Exported as {}").format(file.get_basename()))
+        except Exception as error:
+            logging.exception("Could not export PDF")
+            self.show_banner(_("Could not export PDF"), str(error))
+
     def on_export_response(self, filename):
         self.show_start_page()
         self.show_banner(_("Exported as {}").format(filename))
@@ -342,6 +371,8 @@ class MainWindow(Adw.ApplicationWindow):
         self.save_as_file_chooser.set_file(file)
         self.json_export_file_chooser.set_current_name(f"{filename}.json")
         self.csv_export_file_chooser.set_current_name(f"{filename}.csv")
+        name_without_extension = filename.rsplit(".", 1)[0] if "." in filename else filename
+        self.pdf_export_file_chooser.set_current_name(f"{name_without_extension}.pdf")
         self.photometry_export_page.set_current_name(f"{filename}_exported")
 
     def on_active_changed(self, *args):

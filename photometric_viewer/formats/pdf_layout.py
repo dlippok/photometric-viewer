@@ -148,6 +148,32 @@ class PdfPaginator:
         self.context.restore()
         self.y += spacing_after
 
+    def draw_frame_with_text(self, text: str, height: float = 240):
+        self._ensure_space(height)
+        self.context.save()
+        self.context.set_source_rgb(0.82, 0.82, 0.82)
+        self.context.set_line_width(1)
+        self.context.rectangle(
+            self.content_left,
+            self.y,
+            self.content_width,
+            height,
+        )
+        self.context.stroke()
+
+        layout = _create_layout(self.context, BODY_FONT_SIZE)
+        layout.set_width(round((self.content_width - 24) * Pango.SCALE))
+        layout.set_alignment(Pango.Alignment.CENTER)
+        layout.set_text(text, -1)
+        _, text_height = layout.get_pixel_size()
+        self.context.move_to(
+            self.content_left + 12,
+            self.y + (height - text_height) / 2,
+        )
+        PangoCairo.show_layout(self.context, layout)
+        self.context.restore()
+        self.y += height + 12
+
     def _ensure_space(self, height: float):
         if height > self.content_height:
             raise ValueError("A text line exceeds the available page content height")

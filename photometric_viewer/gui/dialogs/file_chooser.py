@@ -39,6 +39,17 @@ class ExportFileChooser(FileChooserNative):
         return chooser
 
     @staticmethod
+    def for_pdf(**kwargs):
+        chooser = ExportFileChooser(**kwargs)
+
+        pdf_filter = FileFilter(name=_("PDF files"))
+        pdf_filter.add_pattern("*.pdf")
+        chooser.add_filter(pdf_filter)
+        chooser._add_all_files_filter()
+
+        return chooser
+
+    @staticmethod
     def for_ldc(**kwargs):
         chooser = ExportFileChooser(**kwargs)
 

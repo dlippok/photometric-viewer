@@ -42,6 +42,10 @@ class ApplicationMenuButton(Gtk.MenuButton):
                                 <attribute name='label' translatable='yes'>Luminaire data</attribute>
                                 <attribute name='action'>win.export_luminaire_as_json</attribute>
                             </item>
+                            <item>
+                                <attribute name='label' translatable='yes'>PDF report</attribute>
+                                <attribute name='action'>win.export_pdf</attribute>
+                            </item>
                         </section>
                     </submenu>
             </section>
