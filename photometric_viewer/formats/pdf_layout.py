@@ -7,8 +7,13 @@ gi.require_version("Pango", "1.0")
 gi.require_version("PangoCairo", "1.0")
 from gi.repository import Pango, PangoCairo
 
+from photometric_viewer.model.luminaire import Luminaire
 from photometric_viewer.model.pdf import PdfPageSize
 from photometric_viewer.formats.pdf import PDF_PAGE_SIZES
+from photometric_viewer.utils.plotters import (
+    LightDistributionPlotter,
+    LightDistributionPlotterSettings,
+)
 
 
 PAGE_MARGIN = 40
@@ -184,7 +189,11 @@ class PdfPaginator:
         title: str,
         subtitle: str,
         attributes: tuple[tuple[str, str], ...],
-        ldc_placeholder: str = "LDC goes here",
+        luminaire: Luminaire | None,
+        ldc_settings: LightDistributionPlotterSettings,
+        created_by: str = "",
+        description: str = "",
+        additional_free_text: str = "",
     ):
         self.draw_text(title, font_size=24, bold=True, spacing_after=4)
         if subtitle:
@@ -197,107 +206,118 @@ class PdfPaginator:
         ldc_width = columns_width / 3
         attributes_width = columns_width - ldc_width
         top = self.y
-        ldc_height = min(280, self.content_bottom - top)
-        if ldc_height <= 0:
+        ldc_height = ldc_width
+        if top + ldc_height > self.content_bottom:
             self._begin_page()
             top = self.y
-            ldc_height = min(280, self.content_bottom - top)
 
-        self._draw_frame(
-            self.content_left,
-            top,
-            ldc_width,
-            ldc_height,
-            ldc_placeholder,
-        )
+        if luminaire is not None and luminaire.intensity_values:
+            self._draw_light_distribution_diagram(
+                self.content_left,
+                top,
+                ldc_width,
+                luminaire,
+                ldc_settings,
+            )
         attributes_x = self.content_left + ldc_width + gap
-        table_height = self._draw_attribute_table(
-            attributes_x,
-            top,
-            attributes_width,
+        table_height = self.draw_key_value_table(
             attributes,
+            attributes_x,
+            attributes_width,
         )
         self.y = max(top + ldc_height, top + table_height) + 12
 
-    def _draw_frame(
+        if created_by:
+            self.draw_text(f"Created by: {created_by}", spacing_after=8)
+        if description:
+            self.draw_text(description, spacing_after=8)
+        if additional_free_text:
+            self.draw_text(additional_free_text)
+
+    def _draw_light_distribution_diagram(
         self,
         x: float,
         y: float,
-        width: float,
-        height: float,
-        text: str,
+        size: float,
+        luminaire: Luminaire,
+        settings: LightDistributionPlotterSettings,
     ):
+        plotter = LightDistributionPlotter(settings=settings)
+        plotter.size = 300
         self.context.save()
-        self.context.set_source_rgb(0.82, 0.82, 0.82)
-        self.context.set_line_width(1)
-        self.context.rectangle(x, y, width, height)
-        self.context.stroke()
-
-        layout = _create_layout(self.context, BODY_FONT_SIZE)
-        layout.set_width(round((width - 16) * Pango.SCALE))
-        layout.set_alignment(Pango.Alignment.CENTER)
-        layout.set_text(text, -1)
-        _, text_height = layout.get_pixel_size()
-        self.context.move_to(x + 8, y + (height - text_height) / 2)
-        PangoCairo.show_layout(self.context, layout)
+        self.context.rectangle(x, y, size, size)
+        self.context.clip()
+        self.context.translate(x, y)
+        self.context.scale(size / plotter.size, size / plotter.size)
+        plotter.draw(self.context, luminaire)
         self.context.restore()
-
-    def _draw_attribute_table(
-        self,
-        x: float,
-        y: float,
-        width: float,
-        attributes: tuple[tuple[str, str], ...],
-    ) -> float:
-        if not attributes:
-            return 0
-
-        start_y = y
-        label_width = width * 0.38
-        value_width = width - label_width
-        row_padding = 5
-        font_size = 9
         self.context.save()
         self.context.set_source_rgb(0.75, 0.75, 0.75)
         self.context.set_line_width(0.5)
-        for label, value in attributes:
+        self.context.rectangle(x, y, size, size)
+        self.context.stroke()
+        self.context.restore()
+
+    def draw_key_value_table(
+        self,
+        rows: tuple[tuple[str, str], ...],
+        x: float | None = None,
+        width: float | None = None,
+        label_fraction: float = 0.38,
+        font_size: float = 9,
+        cell_padding: float = 5,
+    ) -> float:
+        if not rows:
+            return 0
+
+        x = self.content_left if x is None else x
+        width = self.content_width if width is None else width
+        start_page = self.page_number
+        start_y = self.y
+        label_width = width * label_fraction
+        value_width = width - label_width
+
+        for label, value in rows:
             label_lines = wrap_text(
-                self.context, label, label_width - row_padding * 2, font_size
+                self.context, label, label_width - cell_padding * 2, font_size
             )
             value_lines = wrap_text(
-                self.context, value, value_width - row_padding * 2, font_size
+                self.context, value, value_width - cell_padding * 2, font_size
             )
             row_height = max(
                 _total_height(label_lines),
                 _total_height(value_lines),
                 font_size * 1.2,
-            ) + row_padding * 2
-            self.context.rectangle(x, y, label_width, row_height)
-            self.context.rectangle(x + label_width, y, value_width, row_height)
-            self.context.stroke()
+            ) + cell_padding * 2
+            if row_height > self.content_height:
+                raise ValueError("A key-value row exceeds the available page content height")
+            if self.y + row_height > self.content_bottom:
+                self._begin_page()
 
-            text_y = y + row_padding
+            text_y = self.y + cell_padding
             for line in label_lines:
                 self._show_text(
                     line.text,
-                    x + row_padding,
+                    x + cell_padding,
                     text_y,
                     font_size,
                     bold=True,
                 )
                 text_y += line.height
-            text_y = y + row_padding
+            text_y = self.y + cell_padding
             for line in value_lines:
                 self._show_text(
                     line.text,
-                    x + label_width + row_padding,
+                    x + label_width + cell_padding,
                     text_y,
                     font_size,
                 )
                 text_y += line.height
-            y += row_height
-        self.context.restore()
-        return y - start_y
+            self.y += row_height
+
+        if self.page_number == start_page:
+            return self.y - start_y
+        return self.y - self.content_top
 
     def draw_table(
         self,

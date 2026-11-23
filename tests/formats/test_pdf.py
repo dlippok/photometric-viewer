@@ -1,6 +1,6 @@
 import io
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import cairo
 
@@ -11,9 +11,13 @@ from photometric_viewer.formats.pdf import (
     create_pdf_surface,
     export_photometry,
     extract_report_data,
+    get_export_tool_attribution,
+    get_export_tool_links,
 )
 from photometric_viewer.formats.pdf_layout import PdfPaginator, wrap_text
-from photometric_viewer.model.pdf import PdfPageSize
+from photometric_viewer.model.pdf import PdfPageSize, PdfReportOptions
+from photometric_viewer.utils.project import PROJECT
+from photometric_viewer.utils.plotters import LightDistributionPlotterSettings
 from tests.fixtures.photometry import ABSOLUTE_PHOTOMETRY_LUMINAIRE, MINIMAL_LUMINAIRE
 
 
@@ -110,6 +114,42 @@ class PdfFormatTest(unittest.TestCase):
 
         self.assertTrue(output.startswith(b"%PDF-"))
         self.assertGreater(len(output), 1000)
+        self.assertNotIn(b"LDC goes here", output)
+
+    def test_export_photometry_uses_selected_ldc_settings(self):
+        options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
+        settings = LightDistributionPlotterSettings()
+        options.ldc_settings = settings
+
+        with patch("photometric_viewer.formats.pdf_layout.LightDistributionPlotter") as plotter:
+            export_photometry(ABSOLUTE_PHOTOMETRY_LUMINAIRE, options)
+
+        plotter.assert_called_once_with(settings=settings)
+        plotter.return_value.draw.assert_called_once()
+
+    def test_export_tool_attribution_uses_project_metadata(self):
+        attribution = get_export_tool_attribution()
+
+        self.assertIn(PROJECT.name, attribution)
+        self.assertIn(PROJECT.version, attribution)
+        self.assertIn(PROJECT.developer_name, attribution)
+        self.assertIn(PROJECT.license, attribution)
+
+    def test_export_tool_links_are_separate_from_attribution(self):
+        links = dict(get_export_tool_links())
+
+        self.assertEqual(PROJECT.urls.homepage, links["Website"])
+        self.assertEqual(PROJECT.urls.bug_tracker, links["Issue tracker"])
+        self.assertEqual(PROJECT.urls.support, links["Support"])
+
+    def test_export_details_page_is_enabled_by_default(self):
+        self.assertTrue(PdfReportOptions().include_export_details_page)
+
+    def test_pdf_options_have_independent_ldc_settings(self):
+        first = PdfReportOptions()
+        second = PdfReportOptions()
+
+        self.assertIsNot(first.ldc_settings, second.ldc_settings)
 
     def test_wrap_text_preserves_unicode_text(self):
         _, context = create_context()
@@ -170,6 +210,25 @@ class PdfFormatTest(unittest.TestCase):
 
         self.assertEqual(1, paginator.page_number)
 
+    def test_paginator_draws_key_value_table_and_paginates_rows(self):
+        _, context = create_context()
+        paginator = PdfPaginator(context, PdfPageSize.A4)
+        height = paginator.draw_key_value_table((
+            ("Manufacturer", "Example"),
+            ("Catalog number", "LM-123"),
+        ))
+
+        self.assertGreater(height, 0)
+        self.assertGreater(paginator.y, paginator.content_top)
+
+        paginator.draw_key_value_table(tuple(
+            (f"Property {index}", "Value")
+            for index in range(100)
+        ))
+
+        self.assertGreater(paginator.page_number, 1)
+        self.assertLessEqual(paginator.y, paginator.content_bottom)
+
     def test_paginator_can_start_a_new_page(self):
         _, context = create_context()
         paginator = PdfPaginator(context, PdfPageSize.A4)
@@ -198,16 +257,25 @@ class PdfFormatTest(unittest.TestCase):
         _, context = create_context()
         paginator = PdfPaginator(context, PdfPageSize.A4)
         top = paginator.y
+        draw_diagram = Mock(wraps=paginator._draw_light_distribution_diagram)
+        paginator._draw_light_distribution_diagram = draw_diagram
 
         paginator.draw_cover(
             "Test Luminaire",
             "LM600",
             (("Manufacturer", "Test"), ("Measurement", "MS123")),
+            ABSOLUTE_PHOTOMETRY_LUMINAIRE,
+            LightDistributionPlotterSettings(),
+            created_by="Example Lighting Ltd.",
+            description="Luminaire specification.",
+            additional_free_text="Additional details.",
         )
 
         self.assertEqual(1, paginator.page_number)
         self.assertGreater(paginator.y, top)
         self.assertLessEqual(paginator.y, paginator.content_bottom)
+        self.assertGreater(draw_diagram.call_args.args[2], 0)
+        draw_diagram.assert_called_once()
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@ from enum import Enum
 from typing import Set
 
 from photometric_viewer.model.luminaire import Luminaire
+from photometric_viewer.utils.plotters import LightDistributionPlotterSettings
 
 
 class PdfPageSize(Enum):
@@ -32,6 +33,10 @@ class PdfReportOptions:
     custom_footer: str = ""
     additional_free_text: str = ""
     page_size: PdfPageSize = PdfPageSize.A4
+    include_export_details_page: bool = True
+    ldc_settings: LightDistributionPlotterSettings = field(
+        default_factory=LightDistributionPlotterSettings
+    )
     sections: Set[PdfReportSection] = field(
         default_factory=lambda: set(PdfReportSection)
     )

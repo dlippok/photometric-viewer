@@ -14,6 +14,7 @@ class ProjectMetadata:
     name: str
     version: str
     developer_name: str
+    license: str
     urls: ProjectUrls
     copyright: str
 
@@ -31,6 +32,7 @@ def _get_metadata():
         name='Photometry',
         version=metadata['version'],
         developer_name=metadata["Author"],
+        license=metadata.get("License", ""),
         urls=ProjectUrls(
             homepage=metadata["Home-page"],
             bug_tracker=project_urls.get("Issues", None),
@@ -43,4 +45,3 @@ def _get_metadata():
 PROJECT = _get_metadata()
 
 ASSETS_PATH = os.path.join(os.path.dirname(__file__), '..', 'assets')
-

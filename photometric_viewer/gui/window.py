@@ -29,6 +29,7 @@ from photometric_viewer.gui.pages.ldc_zoom import LdcZoomPage
 from photometric_viewer.gui.pages.luminaire_count_calc import NumberOfLuminairesCalculationPage
 from photometric_viewer.gui.pages.photometry import PhotometryPage
 from photometric_viewer.gui.pages.photometry_export import PhotometryExportPage
+from photometric_viewer.gui.pages.pdf_export import PdfExportPage
 from photometric_viewer.gui.pages.source import SourceViewPage
 from photometric_viewer.gui.pages.values import IntensityValuesPage
 from photometric_viewer.gui.components.file_watcher import FileWatcher
@@ -37,7 +38,7 @@ from photometric_viewer.gui.widgets.external_file_change_toast import ExternalFi
 from photometric_viewer.model.luminaire import Luminaire
 from photometric_viewer.profiling.decorators import profiled
 from photometric_viewer.utils.gi.GSettings import SettingsManager
-from photometric_viewer.utils.gi.gio import gio_file_stream, write_bytes, write_string
+from photometric_viewer.utils.gi.gio import gio_file_stream, write_string
 from photometric_viewer.photometry.validation import ValidationIssueBase
 
 
@@ -77,6 +78,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.values_table_page = IntensityValuesPage()
         self.ldc_export_page = LdcExportPage(on_exported=self.on_export_response, transient_for=self)
         self.photometry_export_page = PhotometryExportPage(on_exported=self.on_export_response, transient_for=self)
+        self.pdf_export_page = PdfExportPage(on_exported=self.on_export_response, transient_for=self)
         self.direct_ratios_page = DirectRatiosPage()
         self.photometry_page = PhotometryPage()
         self.geometry_page = GeometryPage()
@@ -114,10 +116,6 @@ class MainWindow(Adw.ApplicationWindow):
 
         self.csv_export_file_chooser = ExportFileChooser.for_csv(transient_for=self)
         self.csv_export_file_chooser.connect("response", self.on_export_csv_response)
-
-        self.pdf_export_file_chooser = ExportFileChooser.for_pdf(transient_for=self)
-        self.pdf_export_file_chooser.set_current_name("photometry.pdf")
-        self.pdf_export_file_chooser.connect("response", self.on_export_pdf_response)
 
         self.set_content(self.toast_overlay)
 
@@ -175,6 +173,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.geometry_page.set_photometry(luminaire)
         self.ldc_zoom_page.set_photometry(luminaire)
         self.photometry_export_page.set_photometry(luminaire)
+        self.pdf_export_page.set_photometry(luminaire)
         self.number_of_luminaires_calculation_page.set_photometry(luminaire)
 
         self.source_view_page.status_bar.set_source_language(luminaire.metadata.file_format)
@@ -272,22 +271,7 @@ class MainWindow(Adw.ApplicationWindow):
             self.is_empty = True
             return
 
-        self.pdf_export_file_chooser.show()
-
-    def on_export_pdf_response(self, dialog: FileChooserDialog, response):
-        if response != Gtk.ResponseType.ACCEPT:
-            return
-        if not self.opened_photometry:
-            return
-
-        try:
-            file: Gio.File = dialog.get_file()
-            data = photometric_viewer.formats.pdf.export_photometry(self.opened_photometry)
-            write_bytes(file, data)
-            self.show_banner(_("Exported as {}").format(file.get_basename()))
-        except Exception as error:
-            logging.exception("Could not export PDF")
-            self.show_banner(_("Could not export PDF"), str(error))
+        self.navigation_view.push(self.pdf_export_page)
 
     def on_export_response(self, filename):
         self.show_start_page()
@@ -372,7 +356,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.json_export_file_chooser.set_current_name(f"{filename}.json")
         self.csv_export_file_chooser.set_current_name(f"{filename}.csv")
         name_without_extension = filename.rsplit(".", 1)[0] if "." in filename else filename
-        self.pdf_export_file_chooser.set_current_name(f"{name_without_extension}.pdf")
+        self.pdf_export_page.set_current_name(f"{name_without_extension}.pdf")
         self.photometry_export_page.set_current_name(f"{filename}_exported")
 
     def on_active_changed(self, *args):

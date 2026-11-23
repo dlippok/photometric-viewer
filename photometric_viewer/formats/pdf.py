@@ -5,9 +5,10 @@ from typing import BinaryIO
 import cairo
 
 from photometric_viewer.model.luminaire import Luminaire
-from photometric_viewer.model.pdf import PdfPageSize
+from photometric_viewer.model.pdf import PdfPageSize, PdfReportOptions
 from photometric_viewer.model.units import LengthUnits
 from photometric_viewer.utils import calc
+from photometric_viewer.utils.project import PROJECT
 
 
 PDF_PAGE_SIZES = {
@@ -130,6 +131,25 @@ def build_intensity_table(
     return headers, rows
 
 
+def get_export_tool_attribution() -> str:
+    return (
+        f"Exported with {PROJECT.name} version {PROJECT.version}, "
+        f"developed by {PROJECT.developer_name} and licensed under the "
+        f"{PROJECT.license} license."
+    )
+
+
+def get_export_tool_links() -> tuple[tuple[str, str], ...]:
+    return tuple(
+        (property.name, property.value)
+        for property in _properties((
+            ("Website", PROJECT.urls.homepage),
+            ("Issue tracker", PROJECT.urls.bug_tracker),
+            ("Support", PROJECT.urls.support),
+        ))
+    )
+
+
 def _properties(items) -> tuple[PdfProperty, ...]:
     return tuple(
         PdfProperty(str(name), str(value))
@@ -175,13 +195,19 @@ def _extract_geometry(luminaire: Luminaire) -> tuple[PdfProperty, ...]:
     return _properties(properties)
 
 
-def export_photometry(luminaire: Luminaire) -> bytes:
+def export_photometry(
+    luminaire: Luminaire,
+    options: PdfReportOptions | None = None,
+) -> bytes:
     from photometric_viewer.formats.pdf_layout import PdfPaginator
-    from photometric_viewer.model.pdf import PdfReportOptions, PdfReportSection
+    from photometric_viewer.model.pdf import PdfReportSection
 
-    options = PdfReportOptions.for_luminaire(luminaire)
+    options = options or PdfReportOptions.for_luminaire(luminaire)
     if not options.title:
         options.title = "Photometric report"
+    options.author = "Example Lighting Ltd."
+    options.description = "Luminaire specification and photometric data."
+    options.additional_free_text = "Additional information goes here."
 
     report = extract_report_data(luminaire)
     output = io.BytesIO()
@@ -203,7 +229,20 @@ def export_photometry(luminaire: Luminaire) -> bytes:
         (property.value for property in report.header if property.name == "Catalog number"),
         "",
     )
-    paginator.draw_cover(options.title, catalog_number, header_attributes)
+    paginator.draw_cover(
+        options.title,
+        catalog_number,
+        header_attributes,
+        (
+            luminaire
+            if PdfReportSection.LIGHT_DISTRIBUTION_DIAGRAM in options.sections
+            else None
+        ),
+        options.ldc_settings,
+        created_by=options.author,
+        description=options.description,
+        additional_free_text=options.additional_free_text,
+    )
     paginator.new_page()
 
     if options.sections & {PdfReportSection.PHOTOMETRIC_PROPERTIES}:
@@ -216,10 +255,14 @@ def export_photometry(luminaire: Luminaire) -> bytes:
     if options.sections & {PdfReportSection.GEOMETRY}:
         _draw_properties(paginator, "Geometry", report.geometry)
     if options.sections & {PdfReportSection.DIRECT_RATIOS}:
-        paginator.draw_text("Direct ratios for room indices", bold=True, spacing_after=4)
-        for index, ratio in report.direct_ratios:
-            paginator.draw_text(f"Room index {index}: {ratio}")
-        paginator.draw_rule()
+        _draw_properties(
+            paginator,
+            "Direct ratios for room indices",
+            tuple(
+                PdfProperty(f"Room index {index}", ratio)
+                for index, ratio in report.direct_ratios
+            ),
+        )
     if options.sections & {PdfReportSection.INTENSITY_VALUES}:
         if report.intensity_values:
             paginator.new_page()
@@ -227,6 +270,19 @@ def export_photometry(luminaire: Luminaire) -> bytes:
             headers, rows = build_intensity_table(report.intensity_values)
             paginator.draw_table(headers, rows)
             paginator.draw_rule()
+    if options.include_export_details_page:
+        paginator.new_page()
+        paginator.draw_text(
+            get_export_tool_attribution(),
+            color=(0.45, 0.45, 0.45),
+            spacing_after=12,
+        )
+        for label, url in get_export_tool_links():
+            paginator.draw_text(
+                f"{label}: {url}",
+                color=(0.45, 0.45, 0.45),
+                spacing_after=4,
+            )
     surface.finish()
     return output.getvalue()
 
@@ -235,6 +291,7 @@ def _draw_properties(paginator, heading: str, properties: tuple[PdfProperty, ...
     if not properties:
         return
     paginator.draw_text(heading, bold=True, spacing_after=4, keep_with_next=8)
-    for property in properties:
-        paginator.draw_text(f"{property.name}: {property.value}")
-    paginator.draw_rule()
+    paginator.draw_key_value_table(tuple(
+        (property.name, property.value)
+        for property in properties
+    ))
