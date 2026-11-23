@@ -21,6 +21,7 @@ LENGTH_UNIT_LABELS = {
     LengthUnits.FEET: "ft",
     LengthUnits.INCHES: "in",
 }
+MAX_GAMMA_ANGLES = 16
 
 
 @dataclass(frozen=True)
@@ -106,9 +107,18 @@ def build_intensity_table(
     intensity_values: tuple[tuple[str, str, str], ...],
 ) -> tuple[tuple[str, ...], tuple[tuple[str, ...], ...]]:
     c_angles = sorted({c_angle for c_angle, _, _ in intensity_values}, key=float)
-    gamma_angles = sorted({gamma for _, gamma, _ in intensity_values}, key=float)
+    all_gamma_angles = sorted({gamma for _, gamma, _ in intensity_values}, key=float)
+    if len(all_gamma_angles) > MAX_GAMMA_ANGLES:
+        last_index = len(all_gamma_angles) - 1
+        indices = {
+            round(index * last_index / (MAX_GAMMA_ANGLES - 1))
+            for index in range(MAX_GAMMA_ANGLES)
+        }
+        gamma_angles = [all_gamma_angles[index] for index in sorted(indices)]
+    else:
+        gamma_angles = all_gamma_angles
     values = {
-        (c_angle, gamma): intensity
+        (c_angle, gamma): str(int(round(float(intensity))))
         for c_angle, gamma, intensity in intensity_values
     }
 
@@ -200,6 +210,7 @@ def export_photometry(luminaire: Luminaire) -> bytes:
         paginator.draw_rule()
     if options.sections & {PdfReportSection.INTENSITY_VALUES}:
         if report.intensity_values:
+            paginator.new_page()
             paginator.draw_text("Intensity values", bold=True, spacing_after=8)
             headers, rows = build_intensity_table(report.intensity_values)
             paginator.draw_table(headers, rows)

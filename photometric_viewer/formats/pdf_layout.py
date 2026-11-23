@@ -15,9 +15,9 @@ PAGE_MARGIN = 40
 HEADER_FONT_SIZE = 8
 BODY_FONT_SIZE = 10
 FOOTER_FONT_SIZE = 8
-TABLE_FONT_SIZE = 8
-TABLE_MIN_COLUMN_WIDTH = 28
-TABLE_CELL_PADDING = 4
+TABLE_FONT_SIZE = 7
+TABLE_MIN_COLUMN_WIDTH = 25
+TABLE_CELL_PADDING = 2
 HEADER_PADDING = 8
 FOOTER_PADDING = 8
 
@@ -188,7 +188,7 @@ class PdfPaginator:
         if any(len(row) != len(headers) for row in rows):
             raise ValueError("Every table row must have the same number of cells as its header")
 
-        first_column_width = max(min_column_width, min(72, self.content_width * 0.25))
+        first_column_width = max(min_column_width, min(50, self.content_width * 0.15))
         data_column_width = self.content_width - first_column_width
         if data_column_width < min_column_width:
             raise ValueError("Page width is too small to render the table")
@@ -291,6 +291,9 @@ class PdfPaginator:
 
         if self.y + 8 <= self.content_bottom:
             self.y += 8
+
+    def new_page(self):
+        self._begin_page()
 
     def _ensure_space(self, height: float):
         if height > self.content_height:

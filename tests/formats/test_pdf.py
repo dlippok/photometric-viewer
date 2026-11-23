@@ -4,6 +4,7 @@ import unittest
 import cairo
 
 from photometric_viewer.formats.pdf import (
+    MAX_GAMMA_ANGLES,
     PDF_PAGE_SIZES,
     build_intensity_table,
     create_pdf_surface,
@@ -81,6 +82,24 @@ class PdfFormatTest(unittest.TestCase):
             rows,
         )
 
+    def test_build_intensity_table_limits_evenly_spaced_gamma_angles(self):
+        intensity_values = tuple(
+            ("0", str(gamma), str(gamma + 0.6))
+            for gamma in range(0, 181, 5)
+        )
+
+        headers, rows = build_intensity_table(intensity_values)
+        shown_angles = [float(header[2:-1]) for header in headers[1:]]
+
+        self.assertEqual(MAX_GAMMA_ANGLES + 1, len(headers))
+        self.assertEqual(0, shown_angles[0])
+        self.assertEqual(180, shown_angles[-1])
+        self.assertEqual(sorted(shown_angles), shown_angles)
+        self.assertEqual(
+            tuple(str(round(angle + 0.6)) for angle in shown_angles),
+            rows[0][1:],
+        )
+
     def test_export_photometry_creates_a_pdf(self):
         output = export_photometry(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
 
@@ -131,6 +150,29 @@ class PdfFormatTest(unittest.TestCase):
         self.assertLessEqual(paginator.y, paginator.content_bottom)
         surface.finish()
         self.assertTrue(output.getvalue().startswith(b"%PDF-"))
+
+    def test_paginator_fits_capped_gamma_table_on_one_page(self):
+        _, context = create_context()
+        paginator = PdfPaginator(context, PdfPageSize.A4)
+        headers = ("C angle",) + tuple(f"γ {index * 12}°" for index in range(MAX_GAMMA_ANGLES))
+        rows = tuple(
+            (str(c_angle),) + tuple(str(c_angle + index) for index in range(MAX_GAMMA_ANGLES))
+            for c_angle in range(0, 360, 10)
+        )
+
+        paginator.draw_text("Intensity values", bold=True, spacing_after=8)
+        paginator.draw_table(headers, rows)
+
+        self.assertEqual(1, paginator.page_number)
+
+    def test_paginator_can_start_a_new_page(self):
+        _, context = create_context()
+        paginator = PdfPaginator(context, PdfPageSize.A4)
+        initial_page = paginator.page_number
+
+        paginator.new_page()
+
+        self.assertEqual(initial_page + 1, paginator.page_number)
 
 
 if __name__ == "__main__":
