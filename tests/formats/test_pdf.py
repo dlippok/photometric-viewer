@@ -1,13 +1,21 @@
 import io
 import unittest
 
+import cairo
+
 from photometric_viewer.formats.pdf import (
     PDF_PAGE_SIZES,
     create_pdf_surface,
     extract_report_data,
 )
+from photometric_viewer.formats.pdf_layout import PdfPaginator, wrap_text
 from photometric_viewer.model.pdf import PdfPageSize
 from tests.fixtures.photometry import ABSOLUTE_PHOTOMETRY_LUMINAIRE, MINIMAL_LUMINAIRE
+
+
+def create_context(width=612, height=792):
+    surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, width, height)
+    return surface, cairo.Context(surface)
 
 
 class PdfFormatTest(unittest.TestCase):
@@ -54,6 +62,33 @@ class PdfFormatTest(unittest.TestCase):
         self.assertEqual((), report.photometric_properties)
         self.assertEqual((), report.direct_ratios)
         self.assertEqual((), report.intensity_values)
+
+    def test_wrap_text_preserves_unicode_text(self):
+        _, context = create_context()
+        text = "München 東京 — photometry"
+
+        lines = wrap_text(context, text, width=60, font_size=10)
+
+        self.assertGreater(len(lines), 1)
+        self.assertEqual(text, "".join(line.text for line in lines))
+
+    def test_paginator_wraps_unicode_and_adds_pages_with_repeated_chrome(self):
+        output = io.BytesIO()
+        surface = create_pdf_surface(output, PdfPageSize.LETTER)
+        context = cairo.Context(surface)
+        paginator = PdfPaginator(
+            context,
+            PdfPageSize.LETTER,
+            custom_header="測定レポート",
+            custom_footer="© Example GmbH",
+        )
+
+        paginator.draw_text("東京 München\n" * 250)
+        self.assertGreater(paginator.page_number, 1)
+        self.assertLessEqual(paginator.y, paginator.content_bottom)
+
+        surface.finish()
+        self.assertTrue(output.getvalue().startswith(b"%PDF-"))
 
 
 if __name__ == "__main__":
