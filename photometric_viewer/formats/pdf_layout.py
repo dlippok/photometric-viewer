@@ -236,9 +236,9 @@ class PdfPaginator:
         if header_height + TABLE_CELL_PADDING * 2 > self.content_height:
             raise ValueError("Table headers exceed the available page content height")
 
-        def draw_row(cells, height, bold=False, background=None):
+        def draw_row(cells, height, bold=False, row_header=False, background=None):
             x = self.content_left
-            for cell, width in zip(cells, column_widths):
+            for index, (cell, width) in enumerate(zip(cells, column_widths)):
                 if background:
                     self.context.save()
                     self.context.set_source_rgb(*background)
@@ -267,7 +267,7 @@ class PdfPaginator:
                         x + TABLE_CELL_PADDING,
                         text_y,
                         font_size,
-                        bold,
+                        bold or (row_header and index == 0),
                     )
                     text_y += line.height
                 x += width
@@ -287,7 +287,7 @@ class PdfPaginator:
             if self.y + row_height > self.content_bottom:
                 self._begin_page()
                 draw_header()
-            draw_row(row, row_height)
+            draw_row(row, row_height, row_header=True)
 
         if self.y + 8 <= self.content_bottom:
             self.y += 8
