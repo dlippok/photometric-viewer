@@ -188,7 +188,11 @@ def export_photometry(luminaire: Luminaire) -> bytes:
     surface = create_pdf_surface(output, options.page_size)
     surface.set_metadata(cairo.PDF_METADATA_TITLE, options.title)
     context = cairo.Context(surface)
-    paginator = PdfPaginator(context, options.page_size)
+    paginator = PdfPaginator(
+        context,
+        options.page_size,
+        show_chrome_on_first_page=False,
+    )
 
     header_attributes = tuple(
         (property.name, property.value)

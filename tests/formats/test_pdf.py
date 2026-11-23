@@ -1,5 +1,6 @@
 import io
 import unittest
+from unittest.mock import Mock
 
 import cairo
 
@@ -177,6 +178,21 @@ class PdfFormatTest(unittest.TestCase):
         paginator.new_page()
 
         self.assertEqual(initial_page + 1, paginator.page_number)
+
+    def test_paginator_can_omit_chrome_on_cover_page_only(self):
+        _, context = create_context()
+        paginator = PdfPaginator(
+            context,
+            PdfPageSize.A4,
+            show_chrome_on_first_page=False,
+        )
+        draw_chrome = Mock(wraps=paginator._draw_page_chrome)
+        paginator._draw_page_chrome = draw_chrome
+
+        paginator.new_page()
+
+        self.assertEqual(1, draw_chrome.call_count)
+        self.assertEqual(2, paginator.page_number)
 
     def test_paginator_draws_cover_with_two_column_layout(self):
         _, context = create_context()

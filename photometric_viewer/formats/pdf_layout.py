@@ -68,6 +68,7 @@ class PdfPaginator:
         custom_header: str = "",
         custom_footer: str = "",
         margin: float = PAGE_MARGIN,
+        show_chrome_on_first_page: bool = True,
     ):
         self.context = context
         self.width, self.height = PDF_PAGE_SIZES[page_size]
@@ -75,6 +76,7 @@ class PdfPaginator:
         self.content_left = margin
         self.content_width = self.width - margin * 2
         self.page_number = 0
+        self.show_chrome_on_first_page = show_chrome_on_first_page
 
         if self.content_width <= 0:
             raise ValueError("Page margins leave no content width")
@@ -426,7 +428,8 @@ class PdfPaginator:
             self.context.show_page()
         self.page_number += 1
         self.y = self.content_top
-        self._draw_page_chrome()
+        if self.page_number > 1 or self.show_chrome_on_first_page:
+            self._draw_page_chrome()
 
     def _draw_page_chrome(self):
         right_column_x = self.content_left + self.content_width / 2
