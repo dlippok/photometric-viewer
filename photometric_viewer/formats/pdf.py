@@ -190,10 +190,18 @@ def export_photometry(luminaire: Luminaire) -> bytes:
     context = cairo.Context(surface)
     paginator = PdfPaginator(context, options.page_size)
 
-    paginator.draw_text(options.title, font_size=20, bold=True, spacing_after=16)
+    header_attributes = tuple(
+        (property.name, property.value)
+        for property in report.header
+        if property.name not in {"Luminaire", "Catalog number"}
+    )
+    catalog_number = next(
+        (property.value for property in report.header if property.name == "Catalog number"),
+        "",
+    )
+    paginator.draw_cover(options.title, catalog_number, header_attributes)
+    paginator.new_page()
 
-    if options.sections & {PdfReportSection.HEADER}:
-        _draw_properties(paginator, "Luminaire", report.header)
     if options.sections & {PdfReportSection.PHOTOMETRIC_PROPERTIES}:
         _draw_properties(paginator, "Photometric properties", report.photometric_properties)
     if options.sections & {PdfReportSection.LAMPS_AND_BALLASTS}:
@@ -215,10 +223,6 @@ def export_photometry(luminaire: Luminaire) -> bytes:
             headers, rows = build_intensity_table(report.intensity_values)
             paginator.draw_table(headers, rows)
             paginator.draw_rule()
-    if options.sections & {PdfReportSection.LIGHT_DISTRIBUTION_DIAGRAM}:
-        paginator.draw_text("Light distribution curve", bold=True, spacing_after=8)
-        paginator.draw_frame_with_text("LDC goes here")
-
     surface.finish()
     return output.getvalue()
 

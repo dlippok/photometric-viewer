@@ -177,6 +177,126 @@ class PdfPaginator:
         self.context.restore()
         self.y += height + 12
 
+    def draw_cover(
+        self,
+        title: str,
+        subtitle: str,
+        attributes: tuple[tuple[str, str], ...],
+        ldc_placeholder: str = "LDC goes here",
+    ):
+        self.draw_text(title, font_size=24, bold=True, spacing_after=4)
+        if subtitle:
+            self.draw_text(subtitle, font_size=14, spacing_after=20)
+        else:
+            self.y += 20
+
+        gap = 12
+        columns_width = self.content_width - gap
+        ldc_width = columns_width / 3
+        attributes_width = columns_width - ldc_width
+        top = self.y
+        ldc_height = min(280, self.content_bottom - top)
+        if ldc_height <= 0:
+            self._begin_page()
+            top = self.y
+            ldc_height = min(280, self.content_bottom - top)
+
+        self._draw_frame(
+            self.content_left,
+            top,
+            ldc_width,
+            ldc_height,
+            ldc_placeholder,
+        )
+        attributes_x = self.content_left + ldc_width + gap
+        table_height = self._draw_attribute_table(
+            attributes_x,
+            top,
+            attributes_width,
+            attributes,
+        )
+        self.y = max(top + ldc_height, top + table_height) + 12
+
+    def _draw_frame(
+        self,
+        x: float,
+        y: float,
+        width: float,
+        height: float,
+        text: str,
+    ):
+        self.context.save()
+        self.context.set_source_rgb(0.82, 0.82, 0.82)
+        self.context.set_line_width(1)
+        self.context.rectangle(x, y, width, height)
+        self.context.stroke()
+
+        layout = _create_layout(self.context, BODY_FONT_SIZE)
+        layout.set_width(round((width - 16) * Pango.SCALE))
+        layout.set_alignment(Pango.Alignment.CENTER)
+        layout.set_text(text, -1)
+        _, text_height = layout.get_pixel_size()
+        self.context.move_to(x + 8, y + (height - text_height) / 2)
+        PangoCairo.show_layout(self.context, layout)
+        self.context.restore()
+
+    def _draw_attribute_table(
+        self,
+        x: float,
+        y: float,
+        width: float,
+        attributes: tuple[tuple[str, str], ...],
+    ) -> float:
+        if not attributes:
+            return 0
+
+        start_y = y
+        label_width = width * 0.38
+        value_width = width - label_width
+        row_padding = 5
+        font_size = 9
+        self.context.save()
+        self.context.set_source_rgb(0.75, 0.75, 0.75)
+        self.context.set_line_width(0.5)
+        for label, value in attributes:
+            label_lines = wrap_text(
+                self.context, label, label_width - row_padding * 2, font_size
+            )
+            value_lines = wrap_text(
+                self.context, value, value_width - row_padding * 2, font_size
+            )
+            row_height = max(
+                _total_height(label_lines),
+                _total_height(value_lines),
+                font_size * 1.2,
+            ) + row_padding * 2
+            self.context.rectangle(x, y, label_width, row_height)
+            self.context.rectangle(x + label_width, y, value_width, row_height)
+            self.context.stroke()
+
+            text_y = y + row_padding
+            for line in label_lines:
+                self._show_text(
+                    line.text,
+                    x + row_padding,
+                    text_y,
+                    font_size,
+                    bold=True,
+                )
+                text_y += line.height
+            text_y = y + row_padding
+            for line in value_lines:
+                self._show_text(
+                    line.text,
+                    x + label_width + row_padding,
+                    text_y,
+                    font_size,
+                )
+                text_y += line.height
+            y += row_height
+        self.context.restore()
+        return y - start_y
+
     def draw_table(
         self,
         headers: tuple[str, ...],

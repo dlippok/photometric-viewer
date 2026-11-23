@@ -50,6 +50,10 @@ class PdfFormatTest(unittest.TestCase):
 
         self.assertEqual("Test Luminaire", header["Luminaire"])
         self.assertEqual("LM600", header["Catalog number"])
+        self.assertIn("Manufacturer", header)
+        self.assertIn("Measurement", header)
+        self.assertIn("Date and user", header)
+        self.assertIn("File", header)
         self.assertIn("lm", photometry["Luminous flux"])
         self.assertIn("%", photometry["Light output ratio"])
         self.assertEqual("0.4 m", next(
@@ -173,6 +177,21 @@ class PdfFormatTest(unittest.TestCase):
         paginator.new_page()
 
         self.assertEqual(initial_page + 1, paginator.page_number)
+
+    def test_paginator_draws_cover_with_two_column_layout(self):
+        _, context = create_context()
+        paginator = PdfPaginator(context, PdfPageSize.A4)
+        top = paginator.y
+
+        paginator.draw_cover(
+            "Test Luminaire",
+            "LM600",
+            (("Manufacturer", "Test"), ("Measurement", "MS123")),
+        )
+
+        self.assertEqual(1, paginator.page_number)
+        self.assertGreater(paginator.y, top)
+        self.assertLessEqual(paginator.y, paginator.content_bottom)
 
 
 if __name__ == "__main__":
