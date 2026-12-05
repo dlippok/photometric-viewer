@@ -82,7 +82,10 @@ def extract_report_data(luminaire: Luminaire) -> PdfReportData:
         for lamp in luminaire.lamps
     )
 
-    additional_properties = _properties(metadata.additional_properties.items())
+    additional_properties = _properties(
+        (name.title().replace("_", " ").strip(), value)
+        for name, value in metadata.additional_properties.items()
+    )
     geometry = _extract_geometry(luminaire)
     direct_ratios = tuple(
         (f"{index:g}", _percentage(ratio))
@@ -229,6 +232,11 @@ def export_photometry(
         (property.value for property in report.header if property.name == "Catalog number"),
         "",
     )
+    if PdfReportSection.ADDITIONAL_PROPERTIES in options.sections:
+        header_attributes += tuple(
+            (property.name, property.value)
+            for property in report.additional_properties
+        )
     paginator.draw_cover(
         options.title,
         catalog_number,
@@ -250,8 +258,6 @@ def export_photometry(
     if options.sections & {PdfReportSection.LAMPS_AND_BALLASTS}:
         for index, properties in enumerate(report.lamps_and_ballasts, start=1):
             _draw_properties(paginator, f"Lamp and ballast {index}", properties)
-    if options.sections & {PdfReportSection.ADDITIONAL_PROPERTIES}:
-        _draw_properties(paginator, "Additional properties", report.additional_properties)
     if options.sections & {PdfReportSection.GEOMETRY}:
         _draw_properties(paginator, "Geometry", report.geometry)
     if options.sections & {PdfReportSection.DIRECT_RATIOS}:

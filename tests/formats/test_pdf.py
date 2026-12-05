@@ -1,3 +1,4 @@
+import copy
 import io
 import unittest
 from unittest.mock import Mock, patch
@@ -15,7 +16,11 @@ from photometric_viewer.formats.pdf import (
     get_export_tool_links,
 )
 from photometric_viewer.formats.pdf_layout import PdfPaginator, wrap_text
-from photometric_viewer.model.pdf import PdfPageSize, PdfReportOptions
+from photometric_viewer.model.pdf import (
+    PdfPageSize,
+    PdfReportOptions,
+    PdfReportSection,
+)
 from photometric_viewer.utils.project import PROJECT
 from photometric_viewer.utils.plotters import LightDistributionPlotterSettings
 from tests.fixtures.photometry import ABSOLUTE_PHOTOMETRY_LUMINAIRE, MINIMAL_LUMINAIRE
@@ -61,12 +66,29 @@ class PdfFormatTest(unittest.TestCase):
         self.assertIn("File", header)
         self.assertIn("lm", photometry["Luminous flux"])
         self.assertIn("%", photometry["Light output ratio"])
+        self.assertEqual(
+            (("Additional", "PROPERTY"),),
+            tuple((property.name, property.value) for property in report.additional_properties),
+        )
         self.assertEqual("0.4 m", next(
             property.value
             for property in report.geometry
             if property.name == "Luminaire width"
         ))
         self.assertEqual(("0", "0", "300"), report.intensity_values[0])
+
+    def test_extract_report_data_formats_additional_property_names_like_the_ui(self):
+        luminaire = copy.deepcopy(MINIMAL_LUMINAIRE)
+        luminaire.metadata.additional_properties = {
+            "  LED_OUTPUT_LEVEL  ": "nominal",
+        }
+
+        report = extract_report_data(luminaire)
+
+        self.assertEqual(
+            (("Led Output Level", "nominal"),),
+            tuple((property.name, property.value) for property in report.additional_properties),
+        )
 
     def test_extract_report_data_handles_missing_values(self):
         report = extract_report_data(MINIMAL_LUMINAIRE)
@@ -115,6 +137,31 @@ class PdfFormatTest(unittest.TestCase):
         self.assertTrue(output.startswith(b"%PDF-"))
         self.assertGreater(len(output), 1000)
         self.assertNotIn(b"LDC goes here", output)
+
+    def test_export_places_selected_additional_properties_on_cover(self):
+        options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
+        options.sections = {PdfReportSection.ADDITIONAL_PROPERTIES}
+
+        with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
+            export_photometry(ABSOLUTE_PHOTOMETRY_LUMINAIRE, options)
+
+        paginator = paginator_type.return_value
+        attributes = paginator.draw_cover.call_args.args[2]
+        self.assertEqual(("Additional", "PROPERTY"), attributes[-1])
+        self.assertFalse(any(
+            call.args and call.args[0] == "Additional properties"
+            for call in paginator.draw_text.call_args_list
+        ))
+
+    def test_export_omits_additional_properties_when_section_is_disabled(self):
+        options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
+        options.sections = set()
+
+        with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
+            export_photometry(ABSOLUTE_PHOTOMETRY_LUMINAIRE, options)
+
+        attributes = paginator_type.return_value.draw_cover.call_args.args[2]
+        self.assertNotIn(("Additional", "PROPERTY"), attributes)
 
     def test_export_photometry_uses_selected_ldc_settings(self):
         options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
