@@ -1,10 +1,11 @@
 import io
+import re
 from dataclasses import dataclass
 from typing import BinaryIO
 
 import cairo
 
-from photometric_viewer.model.luminaire import Luminaire
+from photometric_viewer.model.luminaire import Lamps, Luminaire
 from photometric_viewer.model.pdf import PdfPageSize, PdfReportOptions
 from photometric_viewer.model.units import LengthUnits, length_factor
 from photometric_viewer.utils import calc
@@ -32,10 +33,23 @@ class PdfProperty:
 
 
 @dataclass(frozen=True)
+class PdfLampSet:
+    title: str
+    properties: tuple[PdfProperty, ...]
+
+
+@dataclass(frozen=True)
+class PdfBallastInformation:
+    title: str
+    properties: tuple[PdfProperty, ...]
+
+
+@dataclass(frozen=True)
 class PdfReportData:
     header: tuple[PdfProperty, ...]
     photometric_properties: tuple[PdfProperty, ...]
-    lamps_and_ballasts: tuple[tuple[PdfProperty, ...], ...]
+    lamp_sets: tuple[PdfLampSet, ...]
+    ballast_information: tuple[PdfBallastInformation, ...]
     additional_properties: tuple[PdfProperty, ...]
     geometry: tuple[PdfProperty, ...]
     direct_ratios: tuple[tuple[str, str], ...]
@@ -69,21 +83,16 @@ def extract_report_data(
         ("Downward flux fraction", _percentage(calculated_photometry.dff.value)),
     ))
 
-    lamps_and_ballasts = tuple(
-        _properties((
-            ("Description", lamp.description),
-            ("Catalog number", lamp.catalog_number),
-            ("Number of lamps", lamp.number_of_lamps),
-            ("Position", lamp.position),
-            ("Lumens per lamp", _number_with_unit(lamp.lumens_per_lamp, " lm")),
-            ("Wattage", _number_with_unit(lamp.wattage, " W")),
-            ("Color", lamp.color),
-            ("CRI", lamp.cri),
-            ("Ballast", lamp.ballast_description),
-            ("Ballast catalog number", lamp.ballast_catalog_number),
-        ))
+    lamp_sets = tuple(
+        _extract_lamp_set(lamp, luminaire.photometry.is_absolute)
         for lamp in luminaire.lamps
+        if _has_lamp_information(lamp)
     )
+    ballast_information = tuple(dict.fromkeys(
+        _extract_ballast_information(lamp)
+        for lamp in luminaire.lamps
+        if _has_ballast_information(lamp)
+    ))
 
     additional_properties = _properties(
         (name.title().replace("_", " ").strip(), value)
@@ -105,7 +114,8 @@ def extract_report_data(
     return PdfReportData(
         header=header,
         photometric_properties=photometric_properties,
-        lamps_and_ballasts=lamps_and_ballasts,
+        lamp_sets=lamp_sets,
+        ballast_information=ballast_information,
         additional_properties=additional_properties,
         geometry=geometry,
         direct_ratios=direct_ratios,
@@ -177,6 +187,66 @@ def _percentage(value) -> str | None:
     if value is None:
         return None
     return f"{value * 100:g}%"
+
+
+def _extract_lamp_set(lamp: Lamps, is_absolute: bool) -> PdfLampSet:
+    properties = [
+        ("Lamp catalog no.", lamp.catalog_number),
+        ("Color Rendering Index (CRI)", lamp.cri),
+    ]
+    if not is_absolute and lamp.lumens_per_lamp:
+        properties.append(
+            ("Initial rating per lamp", f"{lamp.lumens_per_lamp:.0f} lm")
+        )
+        if lamp.wattage:
+            efficacy = round(
+                lamp.lumens_per_lamp * (lamp.number_of_lamps or 1) / lamp.wattage
+            )
+            properties.append(("Efficacy", f"{efficacy} lm/W"))
+    properties.append(("Lamp position", lamp.position))
+    if lamp.color:
+        properties.append(_format_lamp_color(lamp.color))
+    if lamp.wattage:
+        properties.append(("Wattage", f"{lamp.wattage:.0f} W"))
+
+    return PdfLampSet(
+        title=f"{lamp.number_of_lamps or 1} x {lamp.description or 'Lamp'}",
+        properties=_properties(properties),
+    )
+
+
+def _extract_ballast_information(lamp: Lamps) -> PdfBallastInformation:
+    return PdfBallastInformation(
+        title=lamp.ballast_description or "Ballast",
+        properties=_properties((
+            ("Ballast catalog no.", lamp.ballast_catalog_number),
+        )),
+    )
+
+
+def _has_lamp_information(lamp: Lamps) -> bool:
+    return any(value is not None and value != "" for value in (
+        lamp.number_of_lamps,
+        lamp.description,
+        lamp.catalog_number,
+        lamp.position,
+        lamp.lumens_per_lamp,
+        lamp.wattage,
+        lamp.color,
+        lamp.cri,
+    ))
+
+
+def _has_ballast_information(lamp: Lamps) -> bool:
+    return bool(lamp.ballast_description or lamp.ballast_catalog_number)
+
+
+def _format_lamp_color(color: str) -> tuple[str, str]:
+    if match := re.fullmatch(r"(\d{4,5})\s*K?", color):
+        return "Color temperature", f"{int(match.group(1))} K"
+    if match := re.fullmatch(r"(\d)(\d{2})", color):
+        return "Color temperature", f"{int(match.group(2)) * 100} K"
+    return "Color", color
 
 
 def _extract_geometry(
@@ -289,6 +359,7 @@ def export_photometry(
     paginator = PdfPaginator(
         context,
         options.page_size,
+        app_name=luminaire.metadata.luminaire or options.title,
         show_chrome_on_first_page=False,
     )
 
@@ -329,9 +400,29 @@ def export_photometry(
 
     if options.sections & {PdfReportSection.PHOTOMETRIC_PROPERTIES}:
         _draw_properties(paginator, "Photometric properties", report.photometric_properties)
-    if options.sections & {PdfReportSection.LAMPS_AND_BALLASTS}:
-        for index, properties in enumerate(report.lamps_and_ballasts, start=1):
-            _draw_properties(paginator, f"Lamp and ballast {index}", properties)
+    if (
+        PdfReportSection.LAMPS_AND_BALLASTS in options.sections
+        and (report.lamp_sets or report.ballast_information)
+    ):
+        paginator.draw_text(
+            "Lamps and ballasts",
+            bold=True,
+            spacing_after=8,
+            keep_with_next=8,
+        )
+        for lamp_set in report.lamp_sets:
+            paginator.draw_property_table(
+                lamp_set.title,
+                tuple((property.name, property.value) for property in lamp_set.properties),
+            )
+        for ballast in report.ballast_information:
+            paginator.draw_property_table(
+                ballast.title,
+                tuple(
+                    (property.name, property.value)
+                    for property in ballast.properties
+                )
+            )
     if options.sections & {PdfReportSection.DIRECT_RATIOS}:
         if report.direct_ratios:
             paginator.draw_text(

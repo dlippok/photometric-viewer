@@ -351,6 +351,106 @@ class PdfPaginator:
                 first_column_ratio,
             )
 
+    def draw_property_table(
+        self,
+        title: str,
+        rows: tuple[tuple[str, str], ...],
+        label_fraction: float = 0.38,
+        font_size: float = TABLE_FONT_SIZE,
+        cell_padding: float = TABLE_CELL_PADDING,
+    ):
+        width = self.content_width
+        label_width = width * label_fraction
+
+        def lines_and_height(text: str, column_width: float, bold: bool = False):
+            lines = wrap_text(
+                self.context,
+                text,
+                column_width - cell_padding * 2,
+                font_size,
+                bold,
+            )
+            height = max(_total_height(lines), font_size * 1.2) + cell_padding * 2
+            return lines, height
+
+        title_lines, title_height = lines_and_height(title, width, bold=True)
+        if title_height > self.content_height:
+            raise ValueError("A property table title exceeds the available page content height")
+
+        def draw_cell(
+            x: float,
+            cell_width: float,
+            height: float,
+            text_lines: tuple[_TextLine, ...],
+            bold: bool = False,
+            background: tuple[float, float, float] | None = None,
+        ):
+            if background:
+                self.context.save()
+                self.context.set_source_rgb(*background)
+                self.context.rectangle(x, self.y, cell_width, height)
+                self.context.fill()
+                self.context.restore()
+
+            self.context.save()
+            self.context.set_source_rgb(0.75, 0.75, 0.75)
+            self.context.set_line_width(0.4)
+            self.context.rectangle(x, self.y, cell_width, height)
+            self.context.stroke()
+            self.context.restore()
+
+            text_y = self.y + cell_padding
+            for line in text_lines:
+                self._show_text(
+                    line.text,
+                    x + cell_padding,
+                    text_y,
+                    font_size,
+                    bold,
+                )
+                text_y += line.height
+
+        first_row_height = 0
+        if rows:
+            _, first_label_height = lines_and_height(
+                rows[0][0], label_width, bold=True
+            )
+            _, first_value_height = lines_and_height(rows[0][1], width - label_width)
+            first_row_height = max(first_label_height, first_value_height)
+            if title_height + first_row_height > self.content_height:
+                raise ValueError("A property table row exceeds the available page content height")
+
+        if self.y + title_height + first_row_height > self.content_bottom:
+            self._begin_page()
+        draw_cell(
+            self.content_left,
+            width,
+            title_height,
+            title_lines,
+            bold=True,
+            background=(0.92, 0.92, 0.92),
+        )
+        self.y += title_height
+
+        for label, value in rows:
+            label_lines, label_height = lines_and_height(label, label_width, bold=True)
+            value_lines, value_height = lines_and_height(value, width - label_width)
+            row_height = max(label_height, value_height)
+            if row_height > self.content_height:
+                raise ValueError("A property table row exceeds the available page content height")
+            if self.y + row_height > self.content_bottom:
+                self._begin_page()
+            draw_cell(self.content_left, label_width, row_height, label_lines, bold=True)
+            draw_cell(
+                self.content_left + label_width,
+                width - label_width,
+                row_height,
+                value_lines,
+            )
+            self.y += row_height
+        if self.y + 8 <= self.content_bottom:
+            self.y += 8
+
     def _draw_table_band(
         self,
         headers: tuple[str, ...],

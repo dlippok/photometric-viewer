@@ -82,6 +82,26 @@ class PdfFormatTest(unittest.TestCase):
             ),
             tuple((property.name, property.value) for property in report.geometry),
         )
+        lamp_set = report.lamp_sets[0]
+        self.assertEqual("1 x Test lamp", lamp_set.title)
+        self.assertEqual(
+            (
+                ("Lamp catalog no.", "LP1220"),
+                ("Color Rendering Index (CRI)", "95"),
+                ("Lamp position", "center"),
+                ("Color temperature", "6000 K"),
+                ("Wattage", "80 W"),
+            ),
+            tuple((property.name, property.value) for property in lamp_set.properties),
+        )
+        self.assertEqual(
+            (("Ballast catalog no.", "BL2500"),),
+            tuple(
+                (property.name, property.value)
+                for property in report.ballast_information[0].properties
+            ),
+        )
+        self.assertEqual("Test Ballast", report.ballast_information[0].title)
         self.assertEqual(("0", "0", "300"), report.intensity_values[0])
 
     def test_extract_report_data_formats_additional_property_names_like_the_ui(self):
@@ -184,6 +204,121 @@ class PdfFormatTest(unittest.TestCase):
         self.assertTrue(output.startswith(b"%PDF-"))
         self.assertGreater(len(output), 1000)
         self.assertNotIn(b"LDC goes here", output)
+
+    def test_export_uses_luminaire_name_in_page_header(self):
+        options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
+
+        with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
+            export_photometry(ABSOLUTE_PHOTOMETRY_LUMINAIRE, options)
+
+        self.assertEqual(
+            "Test Luminaire",
+            paginator_type.call_args.kwargs["app_name"],
+        )
+
+    def test_export_draws_separate_titled_lamp_and_ballast_tables(self):
+        options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
+        options.sections = {PdfReportSection.LAMPS_AND_BALLASTS}
+
+        with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
+            export_photometry(ABSOLUTE_PHOTOMETRY_LUMINAIRE, options)
+
+        paginator = paginator_type.return_value
+        self.assertIn(
+            unittest.mock.call(
+                "Lamps and ballasts",
+                bold=True,
+                spacing_after=8,
+                keep_with_next=8,
+            ),
+            paginator.draw_text.call_args_list,
+        )
+        self.assertEqual(
+            [
+                unittest.mock.call(
+                    "1 x Test lamp",
+                    (
+                        ("Lamp catalog no.", "LP1220"),
+                        ("Color Rendering Index (CRI)", "95"),
+                        ("Lamp position", "center"),
+                        ("Color temperature", "6000 K"),
+                        ("Wattage", "80 W"),
+                    ),
+                ),
+                unittest.mock.call(
+                    "Test Ballast",
+                    (("Ballast catalog no.", "BL2500"),),
+                ),
+            ],
+            paginator.draw_property_table.call_args_list,
+        )
+
+    def test_export_omits_empty_lamps_and_ballasts_section(self):
+        luminaire = copy.deepcopy(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
+        luminaire.lamps = []
+        options = PdfReportOptions.for_luminaire(luminaire)
+        options.sections = {PdfReportSection.LAMPS_AND_BALLASTS}
+        options.include_export_details_page = False
+
+        with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
+            export_photometry(luminaire, options)
+
+        paginator = paginator_type.return_value
+        self.assertNotIn(
+            "Lamps and ballasts",
+            tuple(call.args[0] for call in paginator.draw_text.call_args_list if call.args),
+        )
+        paginator.draw_property_table.assert_not_called()
+
+    def test_export_omits_ballast_table_without_ballast_information(self):
+        luminaire = copy.deepcopy(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
+        luminaire.lamps[0].ballast_description = None
+        luminaire.lamps[0].ballast_catalog_number = None
+        options = PdfReportOptions.for_luminaire(luminaire)
+        options.sections = {PdfReportSection.LAMPS_AND_BALLASTS}
+        options.include_export_details_page = False
+
+        with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
+            export_photometry(luminaire, options)
+
+        paginator = paginator_type.return_value
+        self.assertEqual(
+            ["1 x Test lamp"],
+            [call.args[0] for call in paginator.draw_property_table.call_args_list],
+        )
+
+    def test_export_displays_ballast_without_lamp_information(self):
+        luminaire = copy.deepcopy(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
+        lamp = luminaire.lamps[0]
+        lamp.number_of_lamps = None
+        lamp.description = None
+        lamp.catalog_number = None
+        lamp.position = None
+        lamp.lumens_per_lamp = None
+        lamp.wattage = None
+        lamp.color = None
+        lamp.cri = None
+        options = PdfReportOptions.for_luminaire(luminaire)
+        options.sections = {PdfReportSection.LAMPS_AND_BALLASTS}
+        options.include_export_details_page = False
+
+        report = extract_report_data(luminaire)
+        self.assertEqual((), report.lamp_sets)
+        self.assertEqual(1, len(report.ballast_information))
+
+        with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
+            export_photometry(luminaire, options)
+
+        paginator = paginator_type.return_value
+        self.assertEqual(
+            [
+                unittest.mock.call(
+                    "Test Ballast",
+                    (("Ballast catalog no.", "BL2500"),),
+                ),
+            ],
+            paginator.draw_property_table.call_args_list,
+        )
 
     def test_export_places_selected_additional_properties_on_cover(self):
         options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
