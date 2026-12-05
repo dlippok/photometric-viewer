@@ -269,6 +269,30 @@ class PdfFormatTest(unittest.TestCase):
             calls[1],
         )
 
+    def test_export_draws_photometric_properties_with_paragraph_and_table_header(self):
+        options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
+        options.sections = {PdfReportSection.PHOTOMETRIC_PROPERTIES}
+        report = extract_report_data(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
+
+        with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
+            export_photometry(ABSOLUTE_PHOTOMETRY_LUMINAIRE, options)
+
+        paginator = paginator_type.return_value
+        paginator.draw_text.assert_any_call(
+            "Photometric properties",
+            bold=True,
+            spacing_after=4,
+            keep_with_next=8,
+        )
+        paginator.draw_property_table.assert_called_once_with(
+            "Photometric properties",
+            tuple(
+                (property.name, property.value)
+                for property in report.photometric_properties
+            ),
+        )
+        paginator.draw_key_value_table.assert_not_called()
+
     def test_export_includes_copyright_even_when_export_details_are_disabled(self):
         options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
         options.sections = set()

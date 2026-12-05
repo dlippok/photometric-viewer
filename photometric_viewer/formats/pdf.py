@@ -417,7 +417,20 @@ def export_photometry(
     paginator.new_page()
 
     if options.sections & {PdfReportSection.PHOTOMETRIC_PROPERTIES}:
-        _draw_properties(paginator, "Photometric properties", report.photometric_properties)
+        if report.photometric_properties:
+            paginator.draw_text(
+                "Photometric properties",
+                bold=True,
+                spacing_after=4,
+                keep_with_next=8,
+            )
+            paginator.draw_property_table(
+                "Photometric properties",
+                tuple(
+                    (property.name, property.value)
+                    for property in report.photometric_properties
+                ),
+            )
     if (
         PdfReportSection.LAMPS_AND_BALLASTS in options.sections
         and (report.lamp_sets or report.ballast_information)
