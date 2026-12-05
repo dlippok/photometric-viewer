@@ -376,6 +376,7 @@ def export_photometry(
         context,
         options.page_size,
         app_name=luminaire.metadata.luminaire or options.title,
+        custom_header=luminaire.metadata.catalog_number or "",
         show_chrome_on_first_page=False,
     )
 

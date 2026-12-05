@@ -238,6 +238,10 @@ class PdfFormatTest(unittest.TestCase):
             "Test Luminaire",
             paginator_type.call_args.kwargs["app_name"],
         )
+        self.assertEqual(
+            "LM600",
+            paginator_type.call_args.kwargs["custom_header"],
+        )
 
     def test_export_draws_separate_titled_lamp_and_ballast_tables(self):
         options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
