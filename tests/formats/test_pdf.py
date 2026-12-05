@@ -313,7 +313,22 @@ class PdfFormatTest(unittest.TestCase):
             ],
             paginator.draw_text.call_args_list,
         )
-        self.assertEqual(2, paginator.new_page.call_count)
+        self.assertEqual(1, paginator.new_page.call_count)
+
+    def test_export_does_not_force_page_breaks_before_intensity_or_credits(self):
+        options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
+        options.sections = {PdfReportSection.INTENSITY_VALUES}
+
+        with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
+            export_photometry(ABSOLUTE_PHOTOMETRY_LUMINAIRE, options)
+
+        paginator = paginator_type.return_value
+        paginator.new_page.assert_called_once_with()
+        paginator.draw_table.assert_called_once()
+        self.assertIn(
+            get_export_tool_attribution(),
+            tuple(call.args[0] for call in paginator.draw_text.call_args_list if call.args),
+        )
 
     def test_export_draws_separate_titled_lamp_and_ballast_tables(self):
         options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)

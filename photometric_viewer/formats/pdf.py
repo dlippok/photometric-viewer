@@ -472,8 +472,12 @@ def export_photometry(
             )
     if options.sections & {PdfReportSection.INTENSITY_VALUES}:
         if report.intensity_values:
-            paginator.new_page()
-            paginator.draw_text("Intensity values", bold=True, spacing_after=8)
+            paginator.draw_text(
+                "Intensity values",
+                bold=True,
+                spacing_after=8,
+                keep_with_next=20,
+            )
             headers, rows = build_intensity_table(report.intensity_values)
             paginator.draw_table(headers, rows)
             paginator.draw_rule()
@@ -481,7 +485,6 @@ def export_photometry(
         options.copyright_and_creator
     )
     if options.include_export_details_page or copyright_and_creator:
-        paginator.new_page()
         if copyright_and_creator:
             paginator.draw_text(
                 copyright_and_creator,
