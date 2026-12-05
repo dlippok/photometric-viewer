@@ -117,6 +117,29 @@ class PdfFormatTest(unittest.TestCase):
             tuple((property.name, property.value) for property in report.additional_properties),
         )
 
+    def test_extract_report_data_separates_other_from_additional_properties(self):
+        luminaire = copy.deepcopy(MINIMAL_LUMINAIRE)
+        luminaire.metadata.description = None
+        luminaire.metadata.additional_properties = {
+            "[OTHER]": "Other metadata",
+            "EXTRA_FIELD": "Additional value",
+        }
+
+        report = extract_report_data(luminaire)
+
+        self.assertEqual("Other metadata", report.other)
+        self.assertEqual(
+            (("Extra Field", "Additional value"),),
+            tuple((property.name, property.value) for property in report.additional_properties),
+        )
+        options = PdfReportOptions.for_luminaire(luminaire)
+        with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
+            export_photometry(luminaire, options)
+        self.assertEqual(
+            "Other metadata",
+            paginator_type.return_value.draw_cover.call_args.kwargs["other"],
+        )
+
     def test_extract_report_data_formats_direct_ratios_as_unscaled_significant_numbers(self):
         luminaire = copy.deepcopy(MINIMAL_LUMINAIRE)
         luminaire.metadata.direct_ratios_for_room_indices = {
@@ -560,6 +583,8 @@ class PdfFormatTest(unittest.TestCase):
         top = paginator.y
         draw_diagram = Mock(wraps=paginator._draw_light_distribution_diagram)
         paginator._draw_light_distribution_diagram = draw_diagram
+        draw_text = Mock(wraps=paginator.draw_text)
+        paginator.draw_text = draw_text
 
         paginator.draw_cover(
             "Test Luminaire",
@@ -570,6 +595,7 @@ class PdfFormatTest(unittest.TestCase):
             created_by="Example Lighting Ltd.",
             description="Luminaire specification.",
             additional_free_text="Additional details.",
+            other="IES description.",
         )
 
         self.assertEqual(1, paginator.page_number)
@@ -577,6 +603,15 @@ class PdfFormatTest(unittest.TestCase):
         self.assertLessEqual(paginator.y, paginator.content_bottom)
         self.assertGreater(draw_diagram.call_args.args[2], 0)
         draw_diagram.assert_called_once()
+        texts = [call.args[0] for call in draw_text.call_args_list]
+        self.assertLess(
+            texts.index("IES description."),
+            texts.index("Created by: Example Lighting Ltd."),
+        )
+        self.assertLess(
+            texts.index("Created by: Example Lighting Ltd."),
+            texts.index("Luminaire specification."),
+        )
 
 
 if __name__ == "__main__":

@@ -194,6 +194,7 @@ class PdfPaginator:
         created_by: str = "",
         description: str = "",
         additional_free_text: str = "",
+        other: str = "",
     ):
         self.draw_text(title, font_size=24, bold=True, spacing_after=4)
         if subtitle:
@@ -227,6 +228,8 @@ class PdfPaginator:
         )
         self.y = max(top + ldc_height, top + table_height) + 12
 
+        if other:
+            self.draw_text(other, spacing_after=8)
         if created_by:
             self.draw_text(f"Created by: {created_by}", spacing_after=8)
         if description:

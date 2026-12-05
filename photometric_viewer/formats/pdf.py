@@ -50,6 +50,7 @@ class PdfReportData:
     photometric_properties: tuple[PdfProperty, ...]
     lamp_sets: tuple[PdfLampSet, ...]
     ballast_information: tuple[PdfBallastInformation, ...]
+    other: str | None
     additional_properties: tuple[PdfProperty, ...]
     geometry: tuple[PdfProperty, ...]
     direct_ratios: tuple[tuple[str, str], ...]
@@ -94,9 +95,23 @@ def extract_report_data(
         if _has_ballast_information(lamp)
     ))
 
+    other_properties = tuple(
+        value
+        for name, value in metadata.additional_properties.items()
+        if name.strip().upper() in {"OTHER", "[OTHER]"}
+    )
+    other = next(
+        (
+            value
+            for value in (metadata.description, *other_properties)
+            if value is not None and value != ""
+        ),
+        None,
+    )
     additional_properties = _properties(
         (name.title().replace("_", " ").strip(), value)
         for name, value in metadata.additional_properties.items()
+        if name.strip().upper() not in {"OTHER", "[OTHER]"}
     )
     geometry = _extract_geometry(
         luminaire,
@@ -116,6 +131,7 @@ def extract_report_data(
         photometric_properties=photometric_properties,
         lamp_sets=lamp_sets,
         ballast_information=ballast_information,
+        other=other,
         additional_properties=additional_properties,
         geometry=geometry,
         direct_ratios=direct_ratios,
@@ -395,6 +411,7 @@ def export_photometry(
         created_by=options.author,
         description=options.description,
         additional_free_text=options.additional_free_text,
+        other=report.other or "",
     )
     paginator.new_page()
 
