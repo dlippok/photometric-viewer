@@ -6,7 +6,7 @@ import cairo
 
 from photometric_viewer.model.luminaire import Luminaire
 from photometric_viewer.model.pdf import PdfPageSize, PdfReportOptions
-from photometric_viewer.model.units import LengthUnits
+from photometric_viewer.model.units import LengthUnits, length_factor
 from photometric_viewer.utils import calc
 from photometric_viewer.utils.project import PROJECT
 
@@ -47,7 +47,10 @@ def create_pdf_surface(output: BinaryIO, page_size: PdfPageSize) -> cairo.PDFSur
     return cairo.PDFSurface(output, width, height)
 
 
-def extract_report_data(luminaire: Luminaire) -> PdfReportData:
+def extract_report_data(
+    luminaire: Luminaire,
+    length_units: LengthUnits | None = None,
+) -> PdfReportData:
     metadata = luminaire.metadata
     header = _properties((
         ("Luminaire", metadata.luminaire),
@@ -86,7 +89,10 @@ def extract_report_data(luminaire: Luminaire) -> PdfReportData:
         (name.title().replace("_", " ").strip(), value)
         for name, value in metadata.additional_properties.items()
     )
-    geometry = _extract_geometry(luminaire)
+    geometry = _extract_geometry(
+        luminaire,
+        length_units if length_units is not None else metadata.file_units,
+    )
     direct_ratios = tuple(
         (f"{index:g}", _percentage(ratio))
         for index, ratio in sorted(metadata.direct_ratios_for_room_indices.items())
@@ -173,29 +179,82 @@ def _percentage(value) -> str | None:
     return f"{value * 100:g}%"
 
 
-def _extract_geometry(luminaire: Luminaire) -> tuple[PdfProperty, ...]:
+def _extract_geometry(
+    luminaire: Luminaire,
+    length_units: LengthUnits,
+) -> tuple[PdfProperty, ...]:
     properties = []
-    unit = LENGTH_UNIT_LABELS[luminaire.metadata.file_units]
     if geometry := luminaire.geometry:
         properties.extend((
-            ("Luminaire shape", geometry.shape.name.replace("_", " ").title()),
-            ("Luminaire width", _number_with_unit(geometry.width, f" {unit}")),
-            ("Luminaire length", _number_with_unit(geometry.length, f" {unit}")),
-            ("Luminaire height", _number_with_unit(geometry.height, f" {unit}")),
+            (
+                "Luminaire geometry",
+                _format_geometry(
+                    geometry.shape.name.replace("_", " ").title(),
+                    " x ".join((
+                        _dimension(geometry.width, length_units),
+                        _dimension(geometry.length, length_units),
+                        _dimension(geometry.height, length_units),
+                    )),
+                ),
+            ),
         ))
 
     if opening := luminaire.luminous_opening_geometry:
+        dimensions = " x ".join((
+            _dimension(opening.width, length_units),
+            _dimension(opening.length, length_units),
+        ))
+        if opening.height_c90 is None:
+            if opening.height not in (None, 0):
+                dimensions += f" x {_dimension(opening.height, length_units)}"
+        else:
+            heights_by_angle = (
+                ("C0", opening.height),
+                ("C90", opening.height_c90),
+                ("C180", opening.height_c180),
+                ("C270", opening.height_c270),
+            )
+            if any(height not in (None, 0) for _, height in heights_by_angle):
+                heights = ", ".join(
+                    _dimension(height, length_units, angle)
+                    for angle, height in heights_by_angle
+                    if height is not None
+                )
+                dimensions += f" x {heights}"
         properties.extend((
-            ("Luminous opening shape", opening.shape.name.replace("_", " ").title() if opening.shape else None),
-            ("Luminous opening width", _number_with_unit(opening.width, f" {unit}")),
-            ("Luminous opening length", _number_with_unit(opening.length, f" {unit}")),
-            ("Luminous opening height", _number_with_unit(opening.height, f" {unit}")),
-            ("Luminous opening height C90", _number_with_unit(opening.height_c90, f" {unit}")),
-            ("Luminous opening height C180", _number_with_unit(opening.height_c180, f" {unit}")),
-            ("Luminous opening height C270", _number_with_unit(opening.height_c270, f" {unit}")),
+            (
+                "Luminous opening geometry",
+                _format_geometry(
+                    opening.shape.name.replace("_", " ").title() if opening.shape else None,
+                    dimensions,
+                ),
+            ),
         ))
 
     return _properties(properties)
+
+
+def _dimension(
+    value: float | None,
+    units: LengthUnits,
+    plane: str | None = None,
+) -> str:
+    if value is None:
+        return "-"
+    precision = {
+        LengthUnits.METERS: 2,
+        LengthUnits.CENTIMETERS: 1,
+        LengthUnits.MILLIMETERS: 0,
+        LengthUnits.FEET: 2,
+        LengthUnits.INCHES: 2,
+    }[units]
+    converted_value = value * length_factor(units)
+    plane_label = f"({plane})" if plane else ""
+    return f"{converted_value:.{precision}f}{plane_label} {LENGTH_UNIT_LABELS[units]}"
+
+
+def _format_geometry(shape: str | None, dimensions: str) -> str:
+    return f"{shape}\n{dimensions}" if shape else dimensions
 
 
 def export_photometry(
@@ -212,7 +271,17 @@ def export_photometry(
     options.description = "Luminaire specification and photometric data."
     options.additional_free_text = "Additional information goes here."
 
-    report = extract_report_data(luminaire)
+    from photometric_viewer.utils.gi.GSettings import SettingsManager
+
+    settings = SettingsManager().settings
+    length_units = (
+        luminaire.metadata.file_units
+        if settings.length_units_from_file
+        else settings.length_units
+    )
+    if length_units is None:
+        raise ValueError("A preferred length unit must be selected for PDF export")
+    report = extract_report_data(luminaire, length_units)
     output = io.BytesIO()
     surface = create_pdf_surface(output, options.page_size)
     surface.set_metadata(cairo.PDF_METADATA_TITLE, options.title)
@@ -237,6 +306,11 @@ def export_photometry(
             (property.name, property.value)
             for property in report.additional_properties
         )
+    if PdfReportSection.GEOMETRY in options.sections:
+        header_attributes += tuple(
+            (property.name, property.value)
+            for property in report.geometry
+        )
     paginator.draw_cover(
         options.title,
         catalog_number,
@@ -258,8 +332,6 @@ def export_photometry(
     if options.sections & {PdfReportSection.LAMPS_AND_BALLASTS}:
         for index, properties in enumerate(report.lamps_and_ballasts, start=1):
             _draw_properties(paginator, f"Lamp and ballast {index}", properties)
-    if options.sections & {PdfReportSection.GEOMETRY}:
-        _draw_properties(paginator, "Geometry", report.geometry)
     if options.sections & {PdfReportSection.DIRECT_RATIOS}:
         _draw_properties(
             paginator,

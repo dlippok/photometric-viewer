@@ -21,6 +21,7 @@ from photometric_viewer.model.pdf import (
     PdfReportOptions,
     PdfReportSection,
 )
+from photometric_viewer.model.units import LengthUnits
 from photometric_viewer.utils.project import PROJECT
 from photometric_viewer.utils.plotters import LightDistributionPlotterSettings
 from tests.fixtures.photometry import ABSOLUTE_PHOTOMETRY_LUMINAIRE, MINIMAL_LUMINAIRE
@@ -70,11 +71,17 @@ class PdfFormatTest(unittest.TestCase):
             (("Additional", "PROPERTY"),),
             tuple((property.name, property.value) for property in report.additional_properties),
         )
-        self.assertEqual("0.4 m", next(
-            property.value
-            for property in report.geometry
-            if property.name == "Luminaire width"
-        ))
+        self.assertEqual(
+            (
+                ("Luminaire geometry", "Rectangular\n0.40 m x 1.20 m x 0.15 m"),
+                (
+                    "Luminous opening geometry",
+                    "Round\n0.30 m x 0.50 m x 0.70(C0) m, 0.80(C90) m, "
+                    "0.90(C180) m, 1.00(C270) m",
+                ),
+            ),
+            tuple((property.name, property.value) for property in report.geometry),
+        )
         self.assertEqual(("0", "0", "300"), report.intensity_values[0])
 
     def test_extract_report_data_formats_additional_property_names_like_the_ui(self):
@@ -88,6 +95,32 @@ class PdfFormatTest(unittest.TestCase):
         self.assertEqual(
             (("Led Output Level", "nominal"),),
             tuple((property.name, property.value) for property in report.additional_properties),
+        )
+
+    def test_extract_report_data_formats_single_luminous_opening_height(self):
+        luminaire = copy.deepcopy(MINIMAL_LUMINAIRE)
+        luminaire.luminous_opening_geometry.height_c90 = None
+
+        report = extract_report_data(luminaire)
+
+        self.assertEqual(
+            "Round\n0.30 m x 0.50 m x 0.70 m",
+            report.geometry[-1].value,
+        )
+
+    def test_extract_report_data_omits_luminous_opening_heights_when_all_zero(self):
+        luminaire = copy.deepcopy(MINIMAL_LUMINAIRE)
+        opening = luminaire.luminous_opening_geometry
+        opening.height = 0
+        opening.height_c90 = 0
+        opening.height_c180 = 0
+        opening.height_c270 = 0
+
+        report = extract_report_data(luminaire)
+
+        self.assertEqual(
+            "Round\n0.30 m x 0.50 m",
+            report.geometry[-1].value,
         )
 
     def test_extract_report_data_handles_missing_values(self):
@@ -162,6 +195,59 @@ class PdfFormatTest(unittest.TestCase):
 
         attributes = paginator_type.return_value.draw_cover.call_args.args[2]
         self.assertNotIn(("Additional", "PROPERTY"), attributes)
+        self.assertNotIn("Luminaire geometry", tuple(name for name, _ in attributes))
+
+    def test_export_places_selected_geometry_on_cover(self):
+        options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
+        options.sections = {PdfReportSection.GEOMETRY}
+
+        with (
+            patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type,
+            patch("photometric_viewer.utils.gi.GSettings.SettingsManager") as settings_manager_type,
+        ):
+            settings_manager_type.return_value.settings.length_units_from_file = False
+            settings_manager_type.return_value.settings.length_units = LengthUnits.METERS
+            export_photometry(ABSOLUTE_PHOTOMETRY_LUMINAIRE, options)
+
+        paginator = paginator_type.return_value
+        attributes = paginator.draw_cover.call_args.args[2]
+        self.assertEqual(
+            (
+                "Luminaire geometry",
+                "Rectangular\n0.40 m x 1.20 m x 0.15 m",
+            ),
+            attributes[-2],
+        )
+        self.assertEqual(
+            (
+                "Luminous opening geometry",
+                "Round\n0.30 m x 0.50 m x 0.70(C0) m, 0.80(C90) m, "
+                "0.90(C180) m, 1.00(C270) m",
+            ),
+            attributes[-1],
+        )
+        self.assertFalse(any(
+            call.args and call.args[0] == "Geometry"
+            for call in paginator.draw_text.call_args_list
+        ))
+
+    def test_export_uses_selected_length_unit(self):
+        options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
+        options.sections = {PdfReportSection.GEOMETRY}
+
+        with (
+            patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type,
+            patch("photometric_viewer.utils.gi.GSettings.SettingsManager") as settings_manager_type,
+        ):
+            settings_manager_type.return_value.settings.length_units_from_file = False
+            settings_manager_type.return_value.settings.length_units = LengthUnits.CENTIMETERS
+            export_photometry(ABSOLUTE_PHOTOMETRY_LUMINAIRE, options)
+
+        attributes = paginator_type.return_value.draw_cover.call_args.args[2]
+        self.assertEqual(
+            ("Luminaire geometry", "Rectangular\n40.0 cm x 120.0 cm x 15.0 cm"),
+            attributes[-2],
+        )
 
     def test_export_photometry_uses_selected_ldc_settings(self):
         options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
