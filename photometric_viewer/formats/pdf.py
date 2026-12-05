@@ -464,19 +464,29 @@ def export_photometry(
             headers, rows = build_intensity_table(report.intensity_values)
             paginator.draw_table(headers, rows)
             paginator.draw_rule()
-    if options.include_export_details_page:
+    copyright_and_creator = options.get_optional_text(
+        options.copyright_and_creator
+    )
+    if options.include_export_details_page or copyright_and_creator:
         paginator.new_page()
-        paginator.draw_text(
-            get_export_tool_attribution(),
-            color=(0.45, 0.45, 0.45),
-            spacing_after=12,
-        )
-        for label, url in get_export_tool_links():
+        if copyright_and_creator:
             paginator.draw_text(
-                f"{label}: {url}",
+                copyright_and_creator,
                 color=(0.45, 0.45, 0.45),
-                spacing_after=4,
+                spacing_after=12,
             )
+        if options.include_export_details_page:
+            paginator.draw_text(
+                get_export_tool_attribution(),
+                color=(0.45, 0.45, 0.45),
+                spacing_after=12,
+            )
+            for label, url in get_export_tool_links():
+                paginator.draw_text(
+                    f"{label}: {url}",
+                    color=(0.45, 0.45, 0.45),
+                    spacing_after=4,
+                )
     surface.finish()
     return output.getvalue()
 

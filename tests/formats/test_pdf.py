@@ -243,6 +243,54 @@ class PdfFormatTest(unittest.TestCase):
             paginator_type.call_args.kwargs["custom_header"],
         )
 
+    def test_export_places_copyright_and_creator_before_export_credits(self):
+        options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
+        options.sections = set()
+        options.copyright_and_creator = "© Example Ltd. | Created by Jane Doe"
+
+        with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
+            export_photometry(ABSOLUTE_PHOTOMETRY_LUMINAIRE, options)
+
+        calls = paginator_type.return_value.draw_text.call_args_list
+        self.assertEqual(
+            unittest.mock.call(
+                "© Example Ltd. | Created by Jane Doe",
+                color=(0.45, 0.45, 0.45),
+                spacing_after=12,
+            ),
+            calls[0],
+        )
+        self.assertEqual(
+            unittest.mock.call(
+                get_export_tool_attribution(),
+                color=(0.45, 0.45, 0.45),
+                spacing_after=12,
+            ),
+            calls[1],
+        )
+
+    def test_export_includes_copyright_even_when_export_details_are_disabled(self):
+        options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
+        options.sections = set()
+        options.include_export_details_page = False
+        options.copyright_and_creator = "Copyright Owner"
+
+        with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
+            export_photometry(ABSOLUTE_PHOTOMETRY_LUMINAIRE, options)
+
+        paginator = paginator_type.return_value
+        self.assertEqual(
+            [
+                unittest.mock.call(
+                    "Copyright Owner",
+                    color=(0.45, 0.45, 0.45),
+                    spacing_after=12,
+                ),
+            ],
+            paginator.draw_text.call_args_list,
+        )
+        self.assertEqual(2, paginator.new_page.call_count)
+
     def test_export_draws_separate_titled_lamp_and_ballast_tables(self):
         options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
         options.sections = {PdfReportSection.LAMPS_AND_BALLASTS}

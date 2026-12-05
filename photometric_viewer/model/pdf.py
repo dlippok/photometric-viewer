@@ -32,6 +32,7 @@ class PdfReportOptions:
     custom_header: str = ""
     custom_footer: str = ""
     additional_free_text: str = ""
+    copyright_and_creator: str = ""
     page_size: PdfPageSize = PdfPageSize.A4
     include_export_details_page: bool = True
     ldc_settings: LightDistributionPlotterSettings = field(

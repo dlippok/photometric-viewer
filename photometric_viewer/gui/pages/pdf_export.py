@@ -39,6 +39,15 @@ class PdfExportPage(BasePage):
         )
         box.append(self.ldc_properties_box)
 
+        self.copyright_and_creator_row = Adw.EntryRow(
+            title=_("Copyright and creator information"),
+        )
+        self.copyright_and_creator_row.connect(
+            "notify::text",
+            self.on_copyright_and_creator_changed,
+        )
+        box.append(self.copyright_and_creator_row)
+
         self.include_export_details_row = SwitchRow(
             title=_("Include export tool details page"),
             subtitle=_("Add the application name, version, author, license, and links"),
@@ -65,6 +74,7 @@ class PdfExportPage(BasePage):
         self.luminaire = luminaire
         self.options = PdfReportOptions.for_luminaire(luminaire)
         self.ldc_properties_box.update()
+        self.copyright_and_creator_row.set_text(self.options.copyright_and_creator)
         self.include_export_details_row.set_active(self.options.include_export_details_page)
 
     def set_current_name(self, name: str):
@@ -72,6 +82,9 @@ class PdfExportPage(BasePage):
 
     def on_include_export_details_changed(self, *args):
         self.options.include_export_details_page = self.include_export_details_row.get_active()
+
+    def on_copyright_and_creator_changed(self, *args):
+        self.options.copyright_and_creator = self.copyright_and_creator_row.get_text()
 
     def on_ldc_properties_changed(self, properties):
         self.options.ldc_settings = properties.plotter_settings
