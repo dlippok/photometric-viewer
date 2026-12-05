@@ -324,6 +324,7 @@ class PdfPaginator:
         headers: tuple[str, ...],
         rows: tuple[tuple[str, ...], ...],
         min_column_width: float = TABLE_MIN_COLUMN_WIDTH,
+        first_column_ratio: float | None = None,
     ):
         if not headers or not rows:
             return
@@ -347,6 +348,7 @@ class PdfPaginator:
                 band_rows,
                 first_column_width,
                 TABLE_FONT_SIZE,
+                first_column_ratio,
             )
 
     def _draw_table_band(
@@ -355,9 +357,18 @@ class PdfPaginator:
         rows: tuple[tuple[str, ...], ...],
         first_column_width: float,
         font_size: float,
+        first_column_ratio: float | None = None,
     ):
-        data_column_width = (self.content_width - first_column_width) / (len(headers) - 1)
-        column_widths = (first_column_width,) + (data_column_width,) * (len(headers) - 1)
+        if first_column_ratio is None:
+            data_column_width = (self.content_width - first_column_width) / (len(headers) - 1)
+            column_widths = (first_column_width,) + (data_column_width,) * (len(headers) - 1)
+        else:
+            unit_width = self.content_width / (
+                first_column_ratio + len(headers) - 1
+            )
+            column_widths = (
+                first_column_ratio * unit_width,
+            ) + (unit_width,) * (len(headers) - 1)
 
         def measure_row(cells, bold=False):
             return max(

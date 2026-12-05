@@ -97,6 +97,20 @@ class PdfFormatTest(unittest.TestCase):
             tuple((property.name, property.value) for property in report.additional_properties),
         )
 
+    def test_extract_report_data_formats_direct_ratios_as_unscaled_significant_numbers(self):
+        luminaire = copy.deepcopy(MINIMAL_LUMINAIRE)
+        luminaire.metadata.direct_ratios_for_room_indices = {
+            0.6: 0.123456,
+            1.25: 1.2345,
+        }
+
+        report = extract_report_data(luminaire)
+
+        self.assertEqual(
+            (("0.6", "0.123"), ("1.25", "1.23")),
+            report.direct_ratios,
+        )
+
     def test_extract_report_data_formats_single_luminous_opening_height(self):
         luminaire = copy.deepcopy(MINIMAL_LUMINAIRE)
         luminaire.luminous_opening_geometry.height_c90 = None
@@ -230,6 +244,25 @@ class PdfFormatTest(unittest.TestCase):
             call.args and call.args[0] == "Geometry"
             for call in paginator.draw_text.call_args_list
         ))
+
+    def test_export_draws_direct_ratios_as_one_row_table(self):
+        luminaire = copy.deepcopy(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
+        luminaire.metadata.direct_ratios_for_room_indices = {
+            0.6: 0.123456,
+            1.25: 1.2345,
+        }
+        options = PdfReportOptions.for_luminaire(luminaire)
+        options.sections = {PdfReportSection.DIRECT_RATIOS}
+
+        with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
+            export_photometry(luminaire, options)
+
+        paginator = paginator_type.return_value
+        paginator.draw_table.assert_called_once_with(
+            ("Room index", "0.6", "1.25"),
+            (("Direct ratio", "0.123", "1.23"),),
+            first_column_ratio=3,
+        )
 
     def test_export_uses_selected_length_unit(self):
         options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)

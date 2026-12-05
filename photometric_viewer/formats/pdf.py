@@ -94,7 +94,7 @@ def extract_report_data(
         length_units if length_units is not None else metadata.file_units,
     )
     direct_ratios = tuple(
-        (f"{index:g}", _percentage(ratio))
+        (f"{index:g}", f"{ratio:.3g}")
         for index, ratio in sorted(metadata.direct_ratios_for_room_indices.items())
     )
     intensity_values = tuple(
@@ -333,14 +333,21 @@ def export_photometry(
         for index, properties in enumerate(report.lamps_and_ballasts, start=1):
             _draw_properties(paginator, f"Lamp and ballast {index}", properties)
     if options.sections & {PdfReportSection.DIRECT_RATIOS}:
-        _draw_properties(
-            paginator,
-            "Direct ratios for room indices",
-            tuple(
-                PdfProperty(f"Room index {index}", ratio)
-                for index, ratio in report.direct_ratios
-            ),
-        )
+        if report.direct_ratios:
+            paginator.draw_text(
+                "Direct ratios for room indices",
+                bold=True,
+                spacing_after=8,
+                keep_with_next=8,
+            )
+            paginator.draw_table(
+                ("Room index",) + tuple(index for index, _ in report.direct_ratios),
+                (("Direct ratio",) + tuple(
+                    ratio
+                    for _, ratio in report.direct_ratios
+                ),),
+                first_column_ratio=3,
+            )
     if options.sections & {PdfReportSection.INTENSITY_VALUES}:
         if report.intensity_values:
             paginator.new_page()
