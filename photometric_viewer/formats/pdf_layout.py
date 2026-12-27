@@ -191,9 +191,7 @@ class PdfPaginator:
         attributes: tuple[tuple[str, str], ...],
         luminaire: Luminaire | None,
         ldc_settings: LightDistributionPlotterSettings,
-        created_by: str = "",
-        description: str = "",
-        additional_free_text: str = "",
+        custom_description: str = "",
         other: str = "",
     ):
         self.draw_text(title, font_size=24, bold=True, spacing_after=4)
@@ -230,12 +228,8 @@ class PdfPaginator:
 
         if other:
             self.draw_text(other, spacing_after=8)
-        if created_by:
-            self.draw_text(f"Created by: {created_by}", spacing_after=8)
-        if description:
-            self.draw_text(description, spacing_after=8)
-        if additional_free_text:
-            self.draw_text(additional_free_text)
+        if custom_description:
+            self.draw_text(custom_description)
 
     def _draw_light_distribution_diagram(
         self,

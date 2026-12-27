@@ -19,7 +19,6 @@ from photometric_viewer.formats.pdf_layout import PdfPaginator, wrap_text
 from photometric_viewer.model.pdf import (
     PdfPageSize,
     PdfReportOptions,
-    PdfReportSection,
 )
 from photometric_viewer.model.units import LengthUnits
 from photometric_viewer.utils.project import PROJECT
@@ -34,15 +33,23 @@ def create_context(width=612, height=792):
 
 class PdfFormatTest(unittest.TestCase):
     def test_page_sizes_are_portrait(self):
+        a5_width, a5_height = PDF_PAGE_SIZES[PdfPageSize.A5]
         a4_width, a4_height = PDF_PAGE_SIZES[PdfPageSize.A4]
         letter_width, letter_height = PDF_PAGE_SIZES[PdfPageSize.LETTER]
+        legal_width, legal_height = PDF_PAGE_SIZES[PdfPageSize.LEGAL]
 
+        self.assertAlmostEqual(148 * 72 / 25.4, a5_width)
+        self.assertAlmostEqual(210 * 72 / 25.4, a5_height)
         self.assertAlmostEqual(210 * 72 / 25.4, a4_width)
         self.assertAlmostEqual(297 * 72 / 25.4, a4_height)
         self.assertAlmostEqual(8.5 * 72, letter_width)
         self.assertAlmostEqual(11 * 72, letter_height)
+        self.assertAlmostEqual(8.5 * 72, legal_width)
+        self.assertAlmostEqual(14 * 72, legal_height)
+        self.assertLess(a5_width, a5_height)
         self.assertLess(a4_width, a4_height)
         self.assertLess(letter_width, letter_height)
+        self.assertLess(legal_width, legal_height)
 
     def test_pdf_surface_creates_a_valid_empty_pdf(self):
         output = io.BytesIO()
@@ -243,35 +250,89 @@ class PdfFormatTest(unittest.TestCase):
             paginator_type.call_args.kwargs["custom_header"],
         )
 
+    def test_export_applies_user_defined_pdf_options(self):
+        options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
+        options.title = "Custom report title"
+        options.author = "Custom author"
+        options.custom_description = "Custom description"
+        options.custom_header = "Custom header"
+        options.custom_footer = "Custom footer"
+        options.page_size = PdfPageSize.LETTER
+
+        with (
+            patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type,
+            patch("photometric_viewer.formats.pdf.create_pdf_surface") as surface_factory,
+            patch("photometric_viewer.formats.pdf.cairo.Context"),
+        ):
+            export_photometry(ABSOLUTE_PHOTOMETRY_LUMINAIRE, options)
+
+        self.assertEqual(PdfPageSize.LETTER, surface_factory.call_args.args[1])
+        surface = surface_factory.return_value
+        surface.set_metadata.assert_any_call(
+            cairo.PDF_METADATA_TITLE,
+            "Custom report title",
+        )
+        surface.set_metadata.assert_any_call(
+            cairo.PDF_METADATA_AUTHOR,
+            "Custom author",
+        )
+        surface.set_metadata.assert_any_call(
+            cairo.PDF_METADATA_CREATOR,
+            f"{PROJECT.name} {PROJECT.version} ({PROJECT.urls.homepage})",
+        )
+        paginator_type.assert_called_once()
+        self.assertEqual("Custom header", paginator_type.call_args.kwargs["custom_header"])
+        self.assertEqual("Custom footer", paginator_type.call_args.kwargs["custom_footer"])
+
+        paginator = paginator_type.return_value
+        cover = paginator.draw_cover.call_args
+        self.assertEqual("Test Luminaire", cover.args[0])
+        self.assertEqual("Custom description", cover.kwargs["custom_description"])
+
+    def test_custom_title_does_not_change_document_content_without_luminaire_name(self):
+        luminaire = copy.deepcopy(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
+        luminaire.metadata.luminaire = None
+        options = PdfReportOptions(title="Metadata title")
+
+        with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
+            export_photometry(luminaire, options)
+
+        paginator = paginator_type.return_value
+        self.assertEqual("Photometric Viewer", paginator_type.call_args.kwargs["app_name"])
+        self.assertEqual("Photometric report", paginator.draw_cover.call_args.args[0])
+
     def test_export_places_copyright_and_creator_before_export_credits(self):
         options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
-        options.sections = set()
         options.copyright_and_creator = "© Example Ltd. | Created by Jane Doe"
 
         with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
             export_photometry(ABSOLUTE_PHOTOMETRY_LUMINAIRE, options)
 
         calls = paginator_type.return_value.draw_text.call_args_list
-        self.assertEqual(
+        call_texts = tuple(call.args[0] for call in calls if call.args)
+        self.assertLess(
+            call_texts.index("© Example Ltd. | Created by Jane Doe"),
+            call_texts.index(get_export_tool_attribution()),
+        )
+        self.assertIn(
             unittest.mock.call(
                 "© Example Ltd. | Created by Jane Doe",
                 color=(0.45, 0.45, 0.45),
                 spacing_after=12,
             ),
-            calls[0],
+            calls,
         )
-        self.assertEqual(
+        self.assertIn(
             unittest.mock.call(
                 get_export_tool_attribution(),
                 color=(0.45, 0.45, 0.45),
                 spacing_after=12,
             ),
-            calls[1],
+            calls,
         )
 
     def test_export_draws_photometric_properties_with_paragraph_and_table_header(self):
         options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
-        options.sections = {PdfReportSection.PHOTOMETRIC_PROPERTIES}
         report = extract_report_data(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
 
         with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
@@ -284,7 +345,7 @@ class PdfFormatTest(unittest.TestCase):
             spacing_after=4,
             keep_with_next=8,
         )
-        paginator.draw_property_table.assert_called_once_with(
+        paginator.draw_property_table.assert_any_call(
             "Photometric properties",
             tuple(
                 (property.name, property.value)
@@ -295,7 +356,6 @@ class PdfFormatTest(unittest.TestCase):
 
     def test_export_includes_copyright_even_when_export_details_are_disabled(self):
         options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
-        options.sections = set()
         options.include_export_details_page = False
         options.copyright_and_creator = "Copyright Owner"
 
@@ -303,28 +363,29 @@ class PdfFormatTest(unittest.TestCase):
             export_photometry(ABSOLUTE_PHOTOMETRY_LUMINAIRE, options)
 
         paginator = paginator_type.return_value
-        self.assertEqual(
-            [
-                unittest.mock.call(
-                    "Copyright Owner",
-                    color=(0.45, 0.45, 0.45),
-                    spacing_after=12,
-                ),
-            ],
-            paginator.draw_text.call_args_list,
+        paginator.draw_text.assert_any_call(
+            "Copyright Owner",
+            color=(0.45, 0.45, 0.45),
+            spacing_after=12,
+        )
+        self.assertNotIn(
+            get_export_tool_attribution(),
+            tuple(call.args[0] for call in paginator.draw_text.call_args_list if call.args),
         )
         self.assertEqual(1, paginator.new_page.call_count)
 
     def test_export_does_not_force_page_breaks_before_intensity_or_credits(self):
         options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
-        options.sections = {PdfReportSection.INTENSITY_VALUES}
 
         with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
             export_photometry(ABSOLUTE_PHOTOMETRY_LUMINAIRE, options)
 
         paginator = paginator_type.return_value
         paginator.new_page.assert_called_once_with()
-        paginator.draw_table.assert_called_once()
+        self.assertIn(
+            "Intensity values",
+            tuple(call.args[0] for call in paginator.draw_text.call_args_list if call.args),
+        )
         self.assertIn(
             get_export_tool_attribution(),
             tuple(call.args[0] for call in paginator.draw_text.call_args_list if call.args),
@@ -332,7 +393,6 @@ class PdfFormatTest(unittest.TestCase):
 
     def test_export_draws_separate_titled_lamp_and_ballast_tables(self):
         options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
-        options.sections = {PdfReportSection.LAMPS_AND_BALLASTS}
 
         with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
             export_photometry(ABSOLUTE_PHOTOMETRY_LUMINAIRE, options)
@@ -347,23 +407,24 @@ class PdfFormatTest(unittest.TestCase):
             ),
             paginator.draw_text.call_args_list,
         )
-        self.assertEqual(
-            [
-                unittest.mock.call(
-                    "1 x Test lamp",
-                    (
-                        ("Lamp catalog no.", "LP1220"),
-                        ("Color Rendering Index (CRI)", "95"),
-                        ("Lamp position", "center"),
-                        ("Color temperature", "6000 K"),
-                        ("Wattage", "80 W"),
-                    ),
+        self.assertIn(
+            unittest.mock.call(
+                "1 x Test lamp",
+                (
+                    ("Lamp catalog no.", "LP1220"),
+                    ("Color Rendering Index (CRI)", "95"),
+                    ("Lamp position", "center"),
+                    ("Color temperature", "6000 K"),
+                    ("Wattage", "80 W"),
                 ),
-                unittest.mock.call(
-                    "Test Ballast",
-                    (("Ballast catalog no.", "BL2500"),),
-                ),
-            ],
+            ),
+            paginator.draw_property_table.call_args_list,
+        )
+        self.assertIn(
+            unittest.mock.call(
+                "Test Ballast",
+                (("Ballast catalog no.", "BL2500"),),
+            ),
             paginator.draw_property_table.call_args_list,
         )
 
@@ -371,7 +432,6 @@ class PdfFormatTest(unittest.TestCase):
         luminaire = copy.deepcopy(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
         luminaire.lamps = []
         options = PdfReportOptions.for_luminaire(luminaire)
-        options.sections = {PdfReportSection.LAMPS_AND_BALLASTS}
         options.include_export_details_page = False
 
         with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
@@ -382,22 +442,24 @@ class PdfFormatTest(unittest.TestCase):
             "Lamps and ballasts",
             tuple(call.args[0] for call in paginator.draw_text.call_args_list if call.args),
         )
-        paginator.draw_property_table.assert_not_called()
+        self.assertNotIn(
+            "1 x Test lamp",
+            tuple(call.args[0] for call in paginator.draw_property_table.call_args_list),
+        )
 
     def test_export_omits_ballast_table_without_ballast_information(self):
         luminaire = copy.deepcopy(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
         luminaire.lamps[0].ballast_description = None
         luminaire.lamps[0].ballast_catalog_number = None
         options = PdfReportOptions.for_luminaire(luminaire)
-        options.sections = {PdfReportSection.LAMPS_AND_BALLASTS}
         options.include_export_details_page = False
 
         with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
             export_photometry(luminaire, options)
 
         paginator = paginator_type.return_value
-        self.assertEqual(
-            ["1 x Test lamp"],
+        self.assertIn(
+            "1 x Test lamp",
             [call.args[0] for call in paginator.draw_property_table.call_args_list],
         )
 
@@ -413,7 +475,6 @@ class PdfFormatTest(unittest.TestCase):
         lamp.color = None
         lamp.cri = None
         options = PdfReportOptions.for_luminaire(luminaire)
-        options.sections = {PdfReportSection.LAMPS_AND_BALLASTS}
         options.include_export_details_page = False
 
         report = extract_report_data(luminaire)
@@ -424,45 +485,30 @@ class PdfFormatTest(unittest.TestCase):
             export_photometry(luminaire, options)
 
         paginator = paginator_type.return_value
-        self.assertEqual(
-            [
-                unittest.mock.call(
-                    "Test Ballast",
-                    (("Ballast catalog no.", "BL2500"),),
-                ),
-            ],
+        self.assertIn(
+            unittest.mock.call(
+                "Test Ballast",
+                (("Ballast catalog no.", "BL2500"),),
+            ),
             paginator.draw_property_table.call_args_list,
         )
 
-    def test_export_places_selected_additional_properties_on_cover(self):
+    def test_export_places_additional_properties_on_cover(self):
         options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
-        options.sections = {PdfReportSection.ADDITIONAL_PROPERTIES}
 
         with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
             export_photometry(ABSOLUTE_PHOTOMETRY_LUMINAIRE, options)
 
         paginator = paginator_type.return_value
         attributes = paginator.draw_cover.call_args.args[2]
-        self.assertEqual(("Additional", "PROPERTY"), attributes[-1])
+        self.assertIn(("Additional", "PROPERTY"), attributes)
         self.assertFalse(any(
             call.args and call.args[0] == "Additional properties"
             for call in paginator.draw_text.call_args_list
         ))
 
-    def test_export_omits_additional_properties_when_section_is_disabled(self):
+    def test_export_places_geometry_on_cover(self):
         options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
-        options.sections = set()
-
-        with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
-            export_photometry(ABSOLUTE_PHOTOMETRY_LUMINAIRE, options)
-
-        attributes = paginator_type.return_value.draw_cover.call_args.args[2]
-        self.assertNotIn(("Additional", "PROPERTY"), attributes)
-        self.assertNotIn("Luminaire geometry", tuple(name for name, _ in attributes))
-
-    def test_export_places_selected_geometry_on_cover(self):
-        options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
-        options.sections = {PdfReportSection.GEOMETRY}
 
         with (
             patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type,
@@ -501,13 +547,12 @@ class PdfFormatTest(unittest.TestCase):
             1.25: 1.2345,
         }
         options = PdfReportOptions.for_luminaire(luminaire)
-        options.sections = {PdfReportSection.DIRECT_RATIOS}
 
         with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
             export_photometry(luminaire, options)
 
         paginator = paginator_type.return_value
-        paginator.draw_table.assert_called_once_with(
+        paginator.draw_table.assert_any_call(
             ("Room index", "0.6", "1.25"),
             (("Direct ratio", "0.123", "1.23"),),
             first_column_ratio=3,
@@ -515,7 +560,6 @@ class PdfFormatTest(unittest.TestCase):
 
     def test_export_uses_selected_length_unit(self):
         options = PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
-        options.sections = {PdfReportSection.GEOMETRY}
 
         with (
             patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type,
@@ -683,9 +727,7 @@ class PdfFormatTest(unittest.TestCase):
             (("Manufacturer", "Test"), ("Measurement", "MS123")),
             ABSOLUTE_PHOTOMETRY_LUMINAIRE,
             LightDistributionPlotterSettings(),
-            created_by="Example Lighting Ltd.",
-            description="Luminaire specification.",
-            additional_free_text="Additional details.",
+            custom_description="Custom description.",
             other="IES description.",
         )
 
@@ -695,14 +737,8 @@ class PdfFormatTest(unittest.TestCase):
         self.assertGreater(draw_diagram.call_args.args[2], 0)
         draw_diagram.assert_called_once()
         texts = [call.args[0] for call in draw_text.call_args_list]
-        self.assertLess(
-            texts.index("IES description."),
-            texts.index("Created by: Example Lighting Ltd."),
-        )
-        self.assertLess(
-            texts.index("Created by: Example Lighting Ltd."),
-            texts.index("Luminaire specification."),
-        )
+        self.assertEqual(1, texts.count("Custom description."))
+        self.assertLess(texts.index("IES description."), texts.index("Custom description."))
 
 
 if __name__ == "__main__":

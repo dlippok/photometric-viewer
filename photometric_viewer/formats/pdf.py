@@ -13,8 +13,10 @@ from photometric_viewer.utils.project import PROJECT
 
 
 PDF_PAGE_SIZES = {
+    PdfPageSize.A5: (148 * 72 / 25.4, 210 * 72 / 25.4),
     PdfPageSize.A4: (595.275590551, 841.88976378),
     PdfPageSize.LETTER: (612.0, 792.0),
+    PdfPageSize.LEGAL: (8.5 * 72, 14 * 72),
 }
 LENGTH_UNIT_LABELS = {
     LengthUnits.METERS: "m",
@@ -348,14 +350,10 @@ def export_photometry(
     options: PdfReportOptions | None = None,
 ) -> bytes:
     from photometric_viewer.formats.pdf_layout import PdfPaginator
-    from photometric_viewer.model.pdf import PdfReportSection
 
     options = options or PdfReportOptions.for_luminaire(luminaire)
-    if not options.title:
-        options.title = "Photometric report"
-    options.author = "Example Lighting Ltd."
-    options.description = "Luminaire specification and photometric data."
-    options.additional_free_text = "Additional information goes here."
+    metadata_title = options.get_optional_text(options.title) or "Photometric report"
+    cover_title = luminaire.metadata.luminaire or "Photometric report"
 
     from photometric_viewer.utils.gi.GSettings import SettingsManager
 
@@ -370,13 +368,24 @@ def export_photometry(
     report = extract_report_data(luminaire, length_units)
     output = io.BytesIO()
     surface = create_pdf_surface(output, options.page_size)
-    surface.set_metadata(cairo.PDF_METADATA_TITLE, options.title)
+    surface.set_metadata(cairo.PDF_METADATA_TITLE, metadata_title)
+    surface.set_metadata(
+        cairo.PDF_METADATA_CREATOR,
+        f"{PROJECT.name} {PROJECT.version} ({PROJECT.urls.homepage})",
+    )
+    if author := options.get_optional_text(options.author):
+        surface.set_metadata(cairo.PDF_METADATA_AUTHOR, author)
     context = cairo.Context(surface)
     paginator = PdfPaginator(
         context,
         options.page_size,
-        app_name=luminaire.metadata.luminaire or options.title,
-        custom_header=luminaire.metadata.catalog_number or "",
+        app_name=luminaire.metadata.luminaire or "Photometric Viewer",
+        custom_header=(
+            options.get_optional_text(options.custom_header)
+            or luminaire.metadata.catalog_number
+            or ""
+        ),
+        custom_footer=options.get_optional_text(options.custom_footer) or "",
         show_chrome_on_first_page=False,
     )
 
@@ -386,55 +395,47 @@ def export_photometry(
         if property.name not in {"Luminaire", "Catalog number"}
     )
     catalog_number = next(
-        (property.value for property in report.header if property.name == "Catalog number"),
+        (
+            property.value
+            for property in report.header
+            if property.name == "Catalog number"
+        ),
         "",
     )
-    if PdfReportSection.ADDITIONAL_PROPERTIES in options.sections:
-        header_attributes += tuple(
-            (property.name, property.value)
-            for property in report.additional_properties
-        )
-    if PdfReportSection.GEOMETRY in options.sections:
-        header_attributes += tuple(
-            (property.name, property.value)
-            for property in report.geometry
-        )
+    header_attributes += tuple(
+        (property.name, property.value)
+        for property in report.additional_properties
+    )
+    header_attributes += tuple(
+        (property.name, property.value)
+        for property in report.geometry
+    )
     paginator.draw_cover(
-        options.title,
+        cover_title,
         catalog_number,
         header_attributes,
-        (
-            luminaire
-            if PdfReportSection.LIGHT_DISTRIBUTION_DIAGRAM in options.sections
-            else None
-        ),
+        luminaire,
         options.ldc_settings,
-        created_by=options.author,
-        description=options.description,
-        additional_free_text=options.additional_free_text,
+        custom_description=options.get_optional_text(options.custom_description) or "",
         other=report.other or "",
     )
     paginator.new_page()
 
-    if options.sections & {PdfReportSection.PHOTOMETRIC_PROPERTIES}:
-        if report.photometric_properties:
-            paginator.draw_text(
-                "Photometric properties",
-                bold=True,
-                spacing_after=4,
-                keep_with_next=8,
+    if report.photometric_properties:
+        paginator.draw_text(
+            "Photometric properties",
+            bold=True,
+            spacing_after=4,
+            keep_with_next=8,
+        )
+        paginator.draw_property_table(
+            "Photometric properties",
+            tuple(
+                (property.name, property.value)
+                for property in report.photometric_properties
             )
-            paginator.draw_property_table(
-                "Photometric properties",
-                tuple(
-                    (property.name, property.value)
-                    for property in report.photometric_properties
-                ),
-            )
-    if (
-        PdfReportSection.LAMPS_AND_BALLASTS in options.sections
-        and (report.lamp_sets or report.ballast_information)
-    ):
+        )
+    if report.lamp_sets or report.ballast_information:
         paginator.draw_text(
             "Lamps and ballasts",
             bold=True,
@@ -454,33 +455,31 @@ def export_photometry(
                     for property in ballast.properties
                 )
             )
-    if options.sections & {PdfReportSection.DIRECT_RATIOS}:
-        if report.direct_ratios:
-            paginator.draw_text(
-                "Direct ratios for room indices",
-                bold=True,
-                spacing_after=8,
-                keep_with_next=8,
-            )
-            paginator.draw_table(
-                ("Room index",) + tuple(index for index, _ in report.direct_ratios),
-                (("Direct ratio",) + tuple(
-                    ratio
-                    for _, ratio in report.direct_ratios
-                ),),
-                first_column_ratio=3,
-            )
-    if options.sections & {PdfReportSection.INTENSITY_VALUES}:
-        if report.intensity_values:
-            paginator.draw_text(
-                "Intensity values",
-                bold=True,
-                spacing_after=8,
-                keep_with_next=20,
-            )
-            headers, rows = build_intensity_table(report.intensity_values)
-            paginator.draw_table(headers, rows)
-            paginator.draw_rule()
+    if report.direct_ratios:
+        paginator.draw_text(
+            "Direct ratios for room indices",
+            bold=True,
+            spacing_after=8,
+            keep_with_next=8,
+        )
+        paginator.draw_table(
+            ("Room index",) + tuple(index for index, _ in report.direct_ratios),
+            (("Direct ratio",) + tuple(
+                ratio
+                for _, ratio in report.direct_ratios
+            ),),
+            first_column_ratio=3,
+        )
+    if report.intensity_values:
+        paginator.draw_text(
+            "Intensity values",
+            bold=True,
+            spacing_after=8,
+            keep_with_next=20,
+        )
+        headers, rows = build_intensity_table(report.intensity_values)
+        paginator.draw_table(headers, rows)
+        paginator.draw_rule()
     copyright_and_creator = options.get_optional_text(
         options.copyright_and_creator
     )

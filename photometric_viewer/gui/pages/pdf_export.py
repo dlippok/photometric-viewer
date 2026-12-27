@@ -1,7 +1,7 @@
 import logging
 
 from gi.repository import Adw, Gio, Gtk
-from gi.repository.Adw import SwitchRow
+from gi.repository.Adw import ComboRow, EntryRow, PreferencesGroup, SwitchRow
 
 from photometric_viewer.config.appearance import CLAMP_MAX_WIDTH
 from photometric_viewer.formats.pdf import export_photometry
@@ -9,7 +9,7 @@ from photometric_viewer.gui.dialogs.file_chooser import ExportFileChooser
 from photometric_viewer.gui.pages.base import BasePage
 from photometric_viewer.gui.widgets.ldc_export.file_properties import LdcExportFilePropertiesBox
 from photometric_viewer.model.luminaire import Luminaire
-from photometric_viewer.model.pdf import PdfReportOptions
+from photometric_viewer.model.pdf import PdfPageSize, PdfReportOptions
 from photometric_viewer.utils.gi.gio import write_bytes
 
 
@@ -21,6 +21,7 @@ class PdfExportPage(BasePage):
         self.luminaire: Luminaire | None = None
         self.options = PdfReportOptions()
         self.current_name = "photometry.pdf"
+        self.text_option_rows: dict[str, EntryRow] = {}
 
         box = Gtk.Box(
             orientation=Gtk.Orientation.VERTICAL,
@@ -31,22 +32,44 @@ class PdfExportPage(BasePage):
             margin_end=16,
         )
         clamp = Adw.Clamp(maximum_size=CLAMP_MAX_WIDTH)
-        clamp.set_child(box)
 
+        page_setup_group = PreferencesGroup(title=_("Page setup and metadata"))
+        self.page_size_row = ComboRow(
+            title=_("Page size"),
+            model=Gtk.StringList.new([page_size.value for page_size in PdfPageSize]),
+        )
+        self.page_size_row.connect("notify::selected", self.on_page_size_changed)
+        page_setup_group.add(self.page_size_row)
+
+        for option_name, title in (
+            ("title", _("Title")),
+            ("author", _("Author")),
+        ):
+            row = EntryRow(title=title)
+            row.connect("notify::text", self.on_text_option_changed, option_name)
+            self.text_option_rows[option_name] = row
+            page_setup_group.add(row)
+        box.append(page_setup_group)
+
+        ldc_group = PreferencesGroup(title=_("Light distribution curve"))
         self.ldc_properties_box = LdcExportFilePropertiesBox(
             on_properties_changed=self.on_ldc_properties_changed,
             include_file_options=False,
         )
-        box.append(self.ldc_properties_box)
+        ldc_group.add(self.ldc_properties_box)
+        box.append(ldc_group)
 
-        self.copyright_and_creator_row = Adw.EntryRow(
-            title=_("Copyright and creator information"),
-        )
-        self.copyright_and_creator_row.connect(
-            "notify::text",
-            self.on_copyright_and_creator_changed,
-        )
-        box.append(self.copyright_and_creator_row)
+        content_group = PreferencesGroup(title=_("Custom content"))
+        for option_name, title in (
+            ("custom_description", _("Custom description")),
+            ("copyright_and_creator", _("Copyright and creator information")),
+            ("custom_header", _("Custom header")),
+            ("custom_footer", _("Custom footer")),
+        ):
+            row = EntryRow(title=title)
+            row.connect("notify::text", self.on_text_option_changed, option_name)
+            self.text_option_rows[option_name] = row
+            content_group.add(row)
 
         self.include_export_details_row = SwitchRow(
             title=_("Include export tool details page"),
@@ -57,8 +80,17 @@ class PdfExportPage(BasePage):
             "notify::active",
             self.on_include_export_details_changed,
         )
-        box.append(self.include_export_details_row)
+        content_group.add(self.include_export_details_row)
+        box.append(content_group)
 
+        clamp.set_child(box)
+        scrolled_window = Gtk.ScrolledWindow()
+        scrolled_window.set_child(clamp)
+        scrolled_window.set_vexpand(True)
+        scrolled_window.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        content.append(scrolled_window)
         self.export_button = Gtk.Button(
             label=_("Export"),
             css_classes=["pill", "suggested-action"],
@@ -67,14 +99,16 @@ class PdfExportPage(BasePage):
             margin_bottom=24,
         )
         self.export_button.connect("clicked", self.on_export_clicked)
-        box.append(self.export_button)
-        self.set_content(clamp)
+        content.append(self.export_button)
+        self.set_content(content)
 
     def set_photometry(self, luminaire: Luminaire):
         self.luminaire = luminaire
         self.options = PdfReportOptions.for_luminaire(luminaire)
         self.ldc_properties_box.update()
-        self.copyright_and_creator_row.set_text(self.options.copyright_and_creator)
+        for option_name, row in self.text_option_rows.items():
+            row.set_text(getattr(self.options, option_name))
+        self.page_size_row.set_selected(tuple(PdfPageSize).index(self.options.page_size))
         self.include_export_details_row.set_active(self.options.include_export_details_page)
 
     def set_current_name(self, name: str):
@@ -83,8 +117,11 @@ class PdfExportPage(BasePage):
     def on_include_export_details_changed(self, *args):
         self.options.include_export_details_page = self.include_export_details_row.get_active()
 
-    def on_copyright_and_creator_changed(self, *args):
-        self.options.copyright_and_creator = self.copyright_and_creator_row.get_text()
+    def on_text_option_changed(self, row, _property, option_name: str):
+        setattr(self.options, option_name, row.get_text())
+
+    def on_page_size_changed(self, *args):
+        self.options.page_size = tuple(PdfPageSize)[self.page_size_row.get_selected()]
 
     def on_ldc_properties_changed(self, properties):
         self.options.ldc_settings = properties.plotter_settings
