@@ -80,5 +80,41 @@
             <summary>Show line numbers</summary>
             <description>Display line numbers in the gutter of the source code editor.</description>
         </key>
+        <key type="s" name="pdf-author">
+            <default>''</default>
+            <summary>Default PDF author</summary>
+            <description>Author used for future PDF exports.</description>
+        </key>
+        <key type="s" name="pdf-custom-description">
+            <default>''</default>
+            <summary>Default PDF custom description</summary>
+            <description>Custom description used for future PDF exports.</description>
+        </key>
+        <key type="s" name="pdf-copyright-and-creator">
+            <default>''</default>
+            <summary>Default PDF copyright and creator information</summary>
+            <description>Copyright and creator information used for future PDF exports.</description>
+        </key>
+        <key type="s" name="pdf-custom-header">
+            <default>''</default>
+            <summary>Default PDF custom header</summary>
+            <description>Custom header used for future PDF exports.</description>
+        </key>
+        <key type="s" name="pdf-custom-footer">
+            <default>''</default>
+            <summary>Default PDF custom footer</summary>
+            <description>Custom footer used for future PDF exports.</description>
+        </key>
+        <key type="s" name="pdf-page-size">
+            <default>'A4'</default>
+            <choices>
+                <choice value='A5'/>
+                <choice value='A4'/>
+                <choice value='Letter'/>
+                <choice value='Legal'/>
+            </choices>
+            <summary>Default PDF page size</summary>
+            <description>Page size selected for future PDF exports.</description>
+        </key>
     </schema>
 </schemalist>

@@ -10,6 +10,7 @@ from photometric_viewer.gui.pages.base import BasePage
 from photometric_viewer.gui.widgets.ldc_export.file_properties import LdcExportFilePropertiesBox
 from photometric_viewer.model.luminaire import Luminaire
 from photometric_viewer.model.pdf import PdfPageSize, PdfReportOptions
+from photometric_viewer.utils.gi.GSettings import SettingsManager
 from photometric_viewer.utils.gi.gio import write_bytes
 
 
@@ -20,6 +21,7 @@ class PdfExportPage(BasePage):
         self.transient_for = transient_for
         self.luminaire: Luminaire | None = None
         self.options = PdfReportOptions()
+        self.settings_manager = SettingsManager()
         self.current_name = "photometry.pdf"
         self.text_option_rows: dict[str, EntryRow] = {}
 
@@ -38,7 +40,6 @@ class PdfExportPage(BasePage):
             title=_("Page size"),
             model=Gtk.StringList.new([page_size.value for page_size in PdfPageSize]),
         )
-        self.page_size_row.connect("notify::selected", self.on_page_size_changed)
         page_setup_group.add(self.page_size_row)
 
         for option_name, title in (
@@ -46,7 +47,6 @@ class PdfExportPage(BasePage):
             ("author", _("Author")),
         ):
             row = EntryRow(title=title)
-            row.connect("notify::text", self.on_text_option_changed, option_name)
             self.text_option_rows[option_name] = row
             page_setup_group.add(row)
         box.append(page_setup_group)
@@ -67,7 +67,6 @@ class PdfExportPage(BasePage):
             ("custom_footer", _("Custom footer")),
         ):
             row = EntryRow(title=title)
-            row.connect("notify::text", self.on_text_option_changed, option_name)
             self.text_option_rows[option_name] = row
             content_group.add(row)
 
@@ -75,10 +74,6 @@ class PdfExportPage(BasePage):
             title=_("Include export tool details page"),
             subtitle=_("Add the application name, version, author, license, and links"),
             active=self.options.include_export_details_page,
-        )
-        self.include_export_details_row.connect(
-            "notify::active",
-            self.on_include_export_details_changed,
         )
         content_group.add(self.include_export_details_row)
         box.append(content_group)
@@ -106,6 +101,18 @@ class PdfExportPage(BasePage):
         self.luminaire = luminaire
         self.options = PdfReportOptions.for_luminaire(luminaire)
         self.ldc_properties_box.update()
+        self.options.author = self.settings_manager.settings.pdf_author
+        self.options.custom_description = (
+            self.settings_manager.settings.pdf_custom_description
+        )
+        self.options.copyright_and_creator = (
+            self.settings_manager.settings.pdf_copyright_and_creator
+        )
+        self.options.custom_header = self.settings_manager.settings.pdf_custom_header
+        self.options.custom_footer = self.settings_manager.settings.pdf_custom_footer
+        self.options.page_size = PdfPageSize(
+            self.settings_manager.settings.pdf_page_size
+        )
         for option_name, row in self.text_option_rows.items():
             row.set_text(getattr(self.options, option_name))
         self.page_size_row.set_selected(tuple(PdfPageSize).index(self.options.page_size))
@@ -113,15 +120,6 @@ class PdfExportPage(BasePage):
 
     def set_current_name(self, name: str):
         self.current_name = name
-
-    def on_include_export_details_changed(self, *args):
-        self.options.include_export_details_page = self.include_export_details_row.get_active()
-
-    def on_text_option_changed(self, row, _property, option_name: str):
-        setattr(self.options, option_name, row.get_text())
-
-    def on_page_size_changed(self, *args):
-        self.options.page_size = tuple(PdfPageSize)[self.page_size_row.get_selected()]
 
     def on_ldc_properties_changed(self, properties):
         self.options.ldc_settings = properties.plotter_settings
@@ -143,6 +141,42 @@ class PdfExportPage(BasePage):
 
         try:
             file: Gio.File = dialog.get_file()
+            self.options.title = self.text_option_rows["title"].get_text()
+            self.options.author = self.text_option_rows["author"].get_text()
+            self.options.custom_description = self.text_option_rows[
+                "custom_description"
+            ].get_text()
+            self.options.copyright_and_creator = self.text_option_rows[
+                "copyright_and_creator"
+            ].get_text()
+            self.options.custom_header = self.text_option_rows[
+                "custom_header"
+            ].get_text()
+            self.options.custom_footer = self.text_option_rows[
+                "custom_footer"
+            ].get_text()
+            self.options.page_size = tuple(PdfPageSize)[
+                self.page_size_row.get_selected()
+            ]
+            self.options.include_export_details_page = (
+                self.include_export_details_row.get_active()
+            )
+
+            self.settings_manager.settings.pdf_author = self.options.author
+            self.settings_manager.settings.pdf_custom_description = (
+                self.options.custom_description
+            )
+            self.settings_manager.settings.pdf_copyright_and_creator = (
+                self.options.copyright_and_creator
+            )
+            self.settings_manager.settings.pdf_custom_header = (
+                self.options.custom_header
+            )
+            self.settings_manager.settings.pdf_custom_footer = (
+                self.options.custom_footer
+            )
+            self.settings_manager.settings.pdf_page_size = self.options.page_size.value
+            self.settings_manager.save()
             write_bytes(file, export_photometry(self.luminaire, self.options))
             self.on_exported(file.get_basename())
         except Exception as error:

@@ -41,6 +41,12 @@ class SettingsManager:
         self._gsettings.set_boolean("editor-grid", self.settings.editor_grid)
         self._gsettings.set_boolean("editor-highlight-current-line", self.settings.editor_highlight_current_line)
         self._gsettings.set_boolean("editor-show-line-numbers", self.settings.editor_show_line_numbers)
+        self._gsettings.set_string("pdf-author", self.settings.pdf_author)
+        self._gsettings.set_string("pdf-custom-description", self.settings.pdf_custom_description)
+        self._gsettings.set_string("pdf-copyright-and-creator", self.settings.pdf_copyright_and_creator)
+        self._gsettings.set_string("pdf-custom-header", self.settings.pdf_custom_header)
+        self._gsettings.set_string("pdf-custom-footer", self.settings.pdf_custom_footer)
+        self._gsettings.set_string("pdf-page-size", self.settings.pdf_page_size)
 
     def load(self):
         if self._gsettings:
@@ -56,7 +62,13 @@ class SettingsManager:
                 editor_word_warp=self._gsettings.get_boolean("editor-word-warp"),
                 editor_grid=self._gsettings.get_boolean("editor-grid"),
                 editor_highlight_current_line=self._gsettings.get_boolean("editor-highlight-current-line"),
-                editor_show_line_numbers=self._gsettings.get_boolean("editor-show-line-numbers")
+                editor_show_line_numbers=self._gsettings.get_boolean("editor-show-line-numbers"),
+                pdf_author=self._gsettings.get_string("pdf-author"),
+                pdf_custom_description=self._gsettings.get_string("pdf-custom-description"),
+                pdf_copyright_and_creator=self._gsettings.get_string("pdf-copyright-and-creator"),
+                pdf_custom_header=self._gsettings.get_string("pdf-custom-header"),
+                pdf_custom_footer=self._gsettings.get_string("pdf-custom-footer"),
+                pdf_page_size=self._gsettings.get_string("pdf-page-size"),
             )
 
         self.notify_update()
