@@ -29,7 +29,9 @@ class SettingsManagerTest(unittest.TestCase):
             "pdf-custom-footer": "Footer",
             "pdf-page-size": "Legal",
         }
-        self.gsettings.get_boolean.return_value = False
+        self.gsettings.get_boolean.side_effect = (
+            lambda key: key == "pdf-include-export-details-page"
+        )
         self.gsettings.get_double.return_value = 0.25
         self.gsettings.get_enum.return_value = 1
         self.gsettings.get_string.side_effect = (
@@ -50,11 +52,18 @@ class SettingsManagerTest(unittest.TestCase):
         self.assertEqual("Header", self.manager.settings.pdf_custom_header)
         self.assertEqual("Footer", self.manager.settings.pdf_custom_footer)
         self.assertEqual("Legal", self.manager.settings.pdf_page_size)
+        self.assertTrue(
+            self.manager.settings.pdf_include_export_details_page
+        )
 
         self.manager.save()
 
         for key, value in expected.items():
             self.gsettings.set_string.assert_any_call(key, value)
+        self.gsettings.set_boolean.assert_any_call(
+            "pdf-include-export-details-page",
+            True,
+        )
 
 
 if __name__ == "__main__":

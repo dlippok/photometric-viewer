@@ -47,6 +47,10 @@ class SettingsManager:
         self._gsettings.set_string("pdf-custom-header", self.settings.pdf_custom_header)
         self._gsettings.set_string("pdf-custom-footer", self.settings.pdf_custom_footer)
         self._gsettings.set_string("pdf-page-size", self.settings.pdf_page_size)
+        self._gsettings.set_boolean(
+            "pdf-include-export-details-page",
+            self.settings.pdf_include_export_details_page,
+        )
 
     def load(self):
         if self._gsettings:
@@ -69,6 +73,9 @@ class SettingsManager:
                 pdf_custom_header=self._gsettings.get_string("pdf-custom-header"),
                 pdf_custom_footer=self._gsettings.get_string("pdf-custom-footer"),
                 pdf_page_size=self._gsettings.get_string("pdf-page-size"),
+                pdf_include_export_details_page=self._gsettings.get_boolean(
+                    "pdf-include-export-details-page"
+                ),
             )
 
         self.notify_update()

@@ -116,5 +116,10 @@
             <summary>Default PDF page size</summary>
             <description>Page size selected for future PDF exports.</description>
         </key>
+        <key type="b" name="pdf-include-export-details-page">
+            <default>true</default>
+            <summary>Include export tool details in PDF reports</summary>
+            <description>Whether future PDF exports include the export tool details page.</description>
+        </key>
     </schema>
 </schemalist>

@@ -23,7 +23,6 @@ class PdfExportPage(BasePage):
         self.options = PdfReportOptions()
         self.settings_manager = SettingsManager()
         self.current_name = "photometry.pdf"
-        self.text_option_rows: dict[str, EntryRow] = {}
 
         box = Gtk.Box(
             orientation=Gtk.Orientation.VERTICAL,
@@ -42,13 +41,10 @@ class PdfExportPage(BasePage):
         )
         page_setup_group.add(self.page_size_row)
 
-        for option_name, title in (
-            ("title", _("Title")),
-            ("author", _("Author")),
-        ):
-            row = EntryRow(title=title)
-            self.text_option_rows[option_name] = row
-            page_setup_group.add(row)
+        self.title_row = EntryRow(title=_("Title"))
+        page_setup_group.add(self.title_row)
+        self.author_row = EntryRow(title=_("Author"))
+        page_setup_group.add(self.author_row)
         box.append(page_setup_group)
 
         ldc_group = PreferencesGroup(title=_("Light distribution curve"))
@@ -60,15 +56,16 @@ class PdfExportPage(BasePage):
         box.append(ldc_group)
 
         content_group = PreferencesGroup(title=_("Custom content"))
-        for option_name, title in (
-            ("custom_description", _("Custom description")),
-            ("copyright_and_creator", _("Copyright and creator information")),
-            ("custom_header", _("Custom header")),
-            ("custom_footer", _("Custom footer")),
-        ):
-            row = EntryRow(title=title)
-            self.text_option_rows[option_name] = row
-            content_group.add(row)
+        self.custom_description_row = EntryRow(title=_("Custom description"))
+        content_group.add(self.custom_description_row)
+        self.copyright_and_creator_row = EntryRow(
+            title=_("Copyright and creator information")
+        )
+        content_group.add(self.copyright_and_creator_row)
+        self.custom_header_row = EntryRow(title=_("Custom header"))
+        content_group.add(self.custom_header_row)
+        self.custom_footer_row = EntryRow(title=_("Custom footer"))
+        content_group.add(self.custom_footer_row)
 
         self.include_export_details_row = SwitchRow(
             title=_("Include export tool details page"),
@@ -113,8 +110,15 @@ class PdfExportPage(BasePage):
         self.options.page_size = PdfPageSize(
             self.settings_manager.settings.pdf_page_size
         )
-        for option_name, row in self.text_option_rows.items():
-            row.set_text(getattr(self.options, option_name))
+        self.options.include_export_details_page = (
+            self.settings_manager.settings.pdf_include_export_details_page
+        )
+        self.title_row.set_text(self.options.title)
+        self.author_row.set_text(self.options.author)
+        self.custom_description_row.set_text(self.options.custom_description)
+        self.copyright_and_creator_row.set_text(self.options.copyright_and_creator)
+        self.custom_header_row.set_text(self.options.custom_header)
+        self.custom_footer_row.set_text(self.options.custom_footer)
         self.page_size_row.set_selected(tuple(PdfPageSize).index(self.options.page_size))
         self.include_export_details_row.set_active(self.options.include_export_details_page)
 
@@ -141,20 +145,14 @@ class PdfExportPage(BasePage):
 
         try:
             file: Gio.File = dialog.get_file()
-            self.options.title = self.text_option_rows["title"].get_text()
-            self.options.author = self.text_option_rows["author"].get_text()
-            self.options.custom_description = self.text_option_rows[
-                "custom_description"
-            ].get_text()
-            self.options.copyright_and_creator = self.text_option_rows[
-                "copyright_and_creator"
-            ].get_text()
-            self.options.custom_header = self.text_option_rows[
-                "custom_header"
-            ].get_text()
-            self.options.custom_footer = self.text_option_rows[
-                "custom_footer"
-            ].get_text()
+            self.options.title = self.title_row.get_text()
+            self.options.author = self.author_row.get_text()
+            self.options.custom_description = self.custom_description_row.get_text()
+            self.options.copyright_and_creator = (
+                self.copyright_and_creator_row.get_text()
+            )
+            self.options.custom_header = self.custom_header_row.get_text()
+            self.options.custom_footer = self.custom_footer_row.get_text()
             self.options.page_size = tuple(PdfPageSize)[
                 self.page_size_row.get_selected()
             ]
@@ -176,6 +174,9 @@ class PdfExportPage(BasePage):
                 self.options.custom_footer
             )
             self.settings_manager.settings.pdf_page_size = self.options.page_size.value
+            self.settings_manager.settings.pdf_include_export_details_page = (
+                self.options.include_export_details_page
+            )
             self.settings_manager.save()
             write_bytes(file, export_photometry(self.luminaire, self.options))
             self.on_exported(file.get_basename())

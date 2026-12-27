@@ -38,3 +38,4 @@ class Settings:
     pdf_custom_header: str = ""
     pdf_custom_footer: str = ""
     pdf_page_size: str = "A4"
+    pdf_include_export_details_page: bool = True
