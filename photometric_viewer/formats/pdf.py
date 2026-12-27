@@ -5,7 +5,12 @@ from typing import BinaryIO
 
 import cairo
 
-from photometric_viewer.model.luminaire import Lamps, Luminaire
+from photometric_viewer.model.luminaire import (
+    Lamps,
+    Luminaire,
+    LuminousOpeningShape,
+    Shape,
+)
 from photometric_viewer.model.pdf import PdfPageSize, PdfReportOptions
 from photometric_viewer.model.units import LengthUnits, length_factor
 from photometric_viewer.utils import calc
@@ -70,20 +75,20 @@ def extract_report_data(
 ) -> PdfReportData:
     metadata = luminaire.metadata
     header = _properties((
-        ("Luminaire", metadata.luminaire),
-        ("Catalog number", metadata.catalog_number),
-        ("Manufacturer", metadata.manufacturer),
-        ("Measurement", metadata.measurement),
-        ("Date and user", metadata.date_and_user),
-        ("File", metadata.filename),
+        (_("Luminaire"), metadata.luminaire),
+        (_("Catalog number"), metadata.catalog_number),
+        (_("Manufacturer"), metadata.manufacturer),
+        (_("Measurement"), metadata.measurement),
+        (_("Date and user"), metadata.date_and_user),
+        (_("File"), metadata.filename),
     ))
 
     calculated_photometry = calc.PhotometricPropertiesCalculator().calculate(luminaire)
     photometric_properties = _properties((
-        ("Luminous flux", _number_with_unit(calculated_photometry.luminous_flux.value, " lm")),
-        ("Efficacy", _number_with_unit(calculated_photometry.efficacy.value, " lm/W")),
-        ("Light output ratio", _percentage(calculated_photometry.lor.value)),
-        ("Downward flux fraction", _percentage(calculated_photometry.dff.value)),
+        (_("Luminous flux"), _number_with_unit(calculated_photometry.luminous_flux.value, " lm")),
+        (_("Efficacy"), _number_with_unit(calculated_photometry.efficacy.value, " lm/W")),
+        (_("Light output ratio"), _percentage(calculated_photometry.lor.value)),
+        (_("Downward flux fraction"), _percentage(calculated_photometry.dff.value)),
     ))
 
     lamp_sets = tuple(
@@ -169,10 +174,14 @@ def build_intensity_table(
 
 
 def get_export_tool_attribution() -> str:
-    return (
-        f"Exported with {PROJECT.name} version {PROJECT.version}, "
-        f"developed by {PROJECT.developer_name} and licensed under the "
-        f"{PROJECT.license} license."
+    return _(
+        "Exported with {name} version {version}, developed by {developer} "
+        "and licensed under the {license} license."
+    ).format(
+        name=PROJECT.name,
+        version=PROJECT.version,
+        developer=PROJECT.developer_name,
+        license=PROJECT.license,
     )
 
 
@@ -180,9 +189,9 @@ def get_export_tool_links() -> tuple[tuple[str, str], ...]:
     return tuple(
         (property.name, property.value)
         for property in _properties((
-            ("Website", PROJECT.urls.homepage),
-            ("Issue tracker", PROJECT.urls.bug_tracker),
-            ("Support", PROJECT.urls.support),
+            (_("Website"), PROJECT.urls.homepage),
+            (_("Issue tracker"), PROJECT.urls.bug_tracker),
+            (_("Support"), PROJECT.urls.support),
         ))
     )
 
@@ -209,35 +218,35 @@ def _percentage(value) -> str | None:
 
 def _extract_lamp_set(lamp: Lamps, is_absolute: bool) -> PdfLampSet:
     properties = [
-        ("Lamp catalog no.", lamp.catalog_number),
-        ("Color Rendering Index (CRI)", lamp.cri),
+        (_("Lamp catalog no."), lamp.catalog_number),
+        (_("Color Rendering Index (CRI)"), lamp.cri),
     ]
     if not is_absolute and lamp.lumens_per_lamp:
         properties.append(
-            ("Initial rating per lamp", f"{lamp.lumens_per_lamp:.0f} lm")
+            (_("Initial rating per lamp"), f"{lamp.lumens_per_lamp:.0f} lm")
         )
         if lamp.wattage:
             efficacy = round(
                 lamp.lumens_per_lamp * (lamp.number_of_lamps or 1) / lamp.wattage
             )
-            properties.append(("Efficacy", f"{efficacy} lm/W"))
-    properties.append(("Lamp position", lamp.position))
+            properties.append((_("Efficacy"), f"{efficacy} lm/W"))
+    properties.append((_("Lamp position"), lamp.position))
     if lamp.color:
         properties.append(_format_lamp_color(lamp.color))
     if lamp.wattage:
-        properties.append(("Wattage", f"{lamp.wattage:.0f} W"))
+        properties.append((_("Wattage"), f"{lamp.wattage:.0f} W"))
 
     return PdfLampSet(
-        title=f"{lamp.number_of_lamps or 1} x {lamp.description or 'Lamp'}",
+        title=f"{lamp.number_of_lamps or 1} x {lamp.description or _('Lamp')}",
         properties=_properties(properties),
     )
 
 
 def _extract_ballast_information(lamp: Lamps) -> PdfBallastInformation:
     return PdfBallastInformation(
-        title=lamp.ballast_description or "Ballast",
+        title=lamp.ballast_description or _("Ballast"),
         properties=_properties((
-            ("Ballast catalog no.", lamp.ballast_catalog_number),
+            (_("Ballast catalog no."), lamp.ballast_catalog_number),
         )),
     )
 
@@ -261,10 +270,39 @@ def _has_ballast_information(lamp: Lamps) -> bool:
 
 def _format_lamp_color(color: str) -> tuple[str, str]:
     if match := re.fullmatch(r"(\d{4,5})\s*K?", color):
-        return "Color temperature", f"{int(match.group(1))} K"
+        return _("Color temperature"), f"{int(match.group(1))} K"
     if match := re.fullmatch(r"(\d)(\d{2})", color):
-        return "Color temperature", f"{int(match.group(2)) * 100} K"
-    return "Color", color
+        return _("Color temperature"), f"{int(match.group(2)) * 100} K"
+    return _("Color"), color
+
+
+def _geometry_shape_label(shape: Shape | LuminousOpeningShape) -> str:
+    return {
+        Shape.RECTANGULAR: _("Rectangular"),
+        Shape.ROUND: _("Round"),
+        LuminousOpeningShape.RECTANGULAR: _("Rectangular"),
+        LuminousOpeningShape.ROUND: _("Round"),
+        LuminousOpeningShape.POINT: _("Point"),
+        LuminousOpeningShape.SPHERE: _("Sphere"),
+        LuminousOpeningShape.HORIZONTAL_CYLINDER_ALONG_WIDTH: _(
+            "Horizontal cylinder oriented along luminaire width"
+        ),
+        LuminousOpeningShape.HORIZONTAL_CYLINDER_ALONG_LENGTH: _(
+            "Horizontal cylinder oriented along luminaire length"
+        ),
+        LuminousOpeningShape.ELLIPSE_ALONG_WIDTH: _(
+            "Ellipse oriented along luminaire width"
+        ),
+        LuminousOpeningShape.ELLIPSE_ALONG_LENGTH: _(
+            "Ellipse oriented along luminaire length"
+        ),
+        LuminousOpeningShape.ELLIPSOID_ALONG_WIDTH: _(
+            "Ellipsoid oriented along luminaire width"
+        ),
+        LuminousOpeningShape.ELLIPSOID_ALONG_LENGTH: _(
+            "Ellipsoid oriented along luminaire length"
+        ),
+    }[shape]
 
 
 def _extract_geometry(
@@ -275,9 +313,9 @@ def _extract_geometry(
     if geometry := luminaire.geometry:
         properties.extend((
             (
-                "Luminaire geometry",
+                _("Luminaire geometry"),
                 _format_geometry(
-                    geometry.shape.name.replace("_", " ").title(),
+                    _geometry_shape_label(geometry.shape),
                     " x ".join((
                         _dimension(geometry.width, length_units),
                         _dimension(geometry.length, length_units),
@@ -311,9 +349,9 @@ def _extract_geometry(
                 dimensions += f" x {heights}"
         properties.extend((
             (
-                "Luminous opening geometry",
+                _("Luminous opening geometry"),
                 _format_geometry(
-                    opening.shape.name.replace("_", " ").title() if opening.shape else None,
+                    _geometry_shape_label(opening.shape) if opening.shape else None,
                     dimensions,
                 ),
             ),
@@ -352,8 +390,8 @@ def export_photometry(
     from photometric_viewer.formats.pdf_layout import PdfPaginator
 
     options = options or PdfReportOptions.for_luminaire(luminaire)
-    metadata_title = options.get_optional_text(options.title) or "Photometric report"
-    cover_title = luminaire.metadata.luminaire or "Photometric report"
+    metadata_title = options.get_optional_text(options.title) or _("Photometric report")
+    cover_title = luminaire.metadata.luminaire or _("Photometric report")
 
     from photometric_viewer.utils.gi.GSettings import SettingsManager
 
@@ -379,7 +417,7 @@ def export_photometry(
     paginator = PdfPaginator(
         context,
         options.page_size,
-        app_name=luminaire.metadata.luminaire or "Photometric Viewer",
+        app_name=luminaire.metadata.luminaire or _("Photometric Viewer"),
         custom_header=(
             options.get_optional_text(options.custom_header)
             or luminaire.metadata.catalog_number
@@ -392,13 +430,13 @@ def export_photometry(
     header_attributes = tuple(
         (property.name, property.value)
         for property in report.header
-        if property.name not in {"Luminaire", "Catalog number"}
+        if property.name not in {_("Luminaire"), _("Catalog number")}
     )
     catalog_number = next(
         (
             property.value
             for property in report.header
-            if property.name == "Catalog number"
+            if property.name == _("Catalog number")
         ),
         "",
     )
@@ -423,13 +461,13 @@ def export_photometry(
 
     if report.photometric_properties:
         paginator.draw_text(
-            "Photometric properties",
+            _("Photometric properties"),
             bold=True,
             spacing_after=4,
             keep_with_next=8,
         )
         paginator.draw_property_table(
-            "Photometric properties",
+            _("Photometric properties"),
             tuple(
                 (property.name, property.value)
                 for property in report.photometric_properties
@@ -437,7 +475,7 @@ def export_photometry(
         )
     if report.lamp_sets or report.ballast_information:
         paginator.draw_text(
-            "Lamps and ballasts",
+            _("Lamps and ballasts"),
             bold=True,
             spacing_after=8,
             keep_with_next=8,
@@ -457,14 +495,14 @@ def export_photometry(
             )
     if report.direct_ratios:
         paginator.draw_text(
-            "Direct ratios for room indices",
+            _("Direct ratios for room indices"),
             bold=True,
             spacing_after=8,
             keep_with_next=8,
         )
         paginator.draw_table(
-            ("Room index",) + tuple(index for index, _ in report.direct_ratios),
-            (("Direct ratio",) + tuple(
+            (_("Room index"),) + tuple(index for index, _ in report.direct_ratios),
+            ((_("Direct ratio"),) + tuple(
                 ratio
                 for _, ratio in report.direct_ratios
             ),),
@@ -472,7 +510,7 @@ def export_photometry(
         )
     if report.intensity_values:
         paginator.draw_text(
-            "Intensity values",
+            _("Intensity values"),
             bold=True,
             spacing_after=8,
             keep_with_next=20,

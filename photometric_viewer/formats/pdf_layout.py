@@ -105,7 +105,7 @@ class PdfPaginator:
         ) if custom_footer else ()
         self.footer_height = max(
             _total_height(self.footer_lines_left),
-            _single_line_height(context, "Page 9999", FOOTER_FONT_SIZE),
+            _single_line_height(context, _("Page 9999"), FOOTER_FONT_SIZE),
         )
         self.content_bottom = self.height - margin - FOOTER_PADDING - self.footer_height - FOOTER_PADDING
 
@@ -590,7 +590,9 @@ class PdfPaginator:
             FOOTER_FONT_SIZE,
         )
         page_lines = wrap_text(
-            self.context, f"Page {self.page_number}", self.content_width / 2,
+            self.context,
+            _("Page {page_number}").format(page_number=self.page_number),
+            self.content_width / 2,
             FOOTER_FONT_SIZE,
         )
         self._show_lines(

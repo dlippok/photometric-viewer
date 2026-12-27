@@ -1,4 +1,5 @@
 import datetime
+from xml.sax.saxutils import escape
 
 from gi.repository import Gtk
 
@@ -43,7 +44,7 @@ class ApplicationMenuButton(Gtk.MenuButton):
                                 <attribute name='action'>win.export_luminaire_as_json</attribute>
                             </item>
                             <item>
-                                <attribute name='label' translatable='yes'>PDF report</attribute>
+                                <attribute name='label'>{pdf_export_label}</attribute>
                                 <attribute name='action'>win.export_pdf</attribute>
                             </item>
                         </section>
@@ -85,7 +86,11 @@ class ApplicationMenuButton(Gtk.MenuButton):
 
         builder: Gtk.Builder = Gtk.Builder()
         builder.set_translation_domain("io.github.dlippok.photometric-viewer")
-        builder.add_from_string(self.MENU_MODEL)
+        builder.add_from_string(
+            self.MENU_MODEL.format(
+                pdf_export_label=escape(_("Luminaire data sheet (PDF)"))
+            )
+        )
         menu_model = builder.get_object("app-menu")
         self.set_menu_model(menu_model)
         self.set_icon_name("open-menu-symbolic")

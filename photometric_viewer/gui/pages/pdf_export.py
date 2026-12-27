@@ -68,7 +68,7 @@ class PdfExportPage(BasePage):
         content_group.add(self.custom_footer_row)
 
         self.include_export_details_row = SwitchRow(
-            title=_("Include export tool details page"),
+            title=_("Include export tool details"),
             subtitle=_("Add the application name, version, author, license, and links"),
             active=self.options.include_export_details_page,
         )

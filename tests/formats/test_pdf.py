@@ -1,6 +1,8 @@
+import builtins
 import copy
 import io
 import unittest
+from gettext import NullTranslations
 from unittest.mock import Mock, patch
 
 import cairo
@@ -24,6 +26,18 @@ from photometric_viewer.model.units import LengthUnits
 from photometric_viewer.utils.project import PROJECT
 from photometric_viewer.utils.plotters import LightDistributionPlotterSettings
 from tests.fixtures.photometry import ABSOLUTE_PHOTOMETRY_LUMINAIRE, MINIMAL_LUMINAIRE
+
+_ORIGINAL_GETTEXT = getattr(builtins, "_", None)
+
+
+def setUpModule():
+    if _ORIGINAL_GETTEXT is None:
+        builtins._ = NullTranslations().gettext
+
+
+def tearDownModule():
+    if _ORIGINAL_GETTEXT is None:
+        del builtins._
 
 
 def create_context(width=612, height=792):
@@ -110,6 +124,25 @@ class PdfFormatTest(unittest.TestCase):
         )
         self.assertEqual("Test Ballast", report.ballast_information[0].title)
         self.assertEqual(("0", "0", "300"), report.intensity_values[0])
+
+    def test_report_labels_are_translated_with_gettext(self):
+        with patch("builtins._", side_effect=lambda message: f"translated:{message}"):
+            report = extract_report_data(ABSOLUTE_PHOTOMETRY_LUMINAIRE)
+            with patch("photometric_viewer.formats.pdf_layout.PdfPaginator") as paginator_type:
+                export_photometry(
+                    ABSOLUTE_PHOTOMETRY_LUMINAIRE,
+                    PdfReportOptions.for_luminaire(ABSOLUTE_PHOTOMETRY_LUMINAIRE),
+                )
+
+        self.assertEqual("translated:Luminaire", report.header[0].name)
+        self.assertIn(
+            "translated:Photometric properties",
+            tuple(
+                call.args[0]
+                for call in paginator_type.return_value.draw_text.call_args_list
+                if call.args
+            ),
+        )
 
     def test_extract_report_data_formats_additional_property_names_like_the_ui(self):
         luminaire = copy.deepcopy(MINIMAL_LUMINAIRE)
