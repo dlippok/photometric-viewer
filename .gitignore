@@ -184,3 +184,5 @@ cython_debug/
 build
 .builder_config
 .buildconfig
+
+.vscode/
