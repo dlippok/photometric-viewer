@@ -16,7 +16,11 @@ class SettingsManager:
             cls.instance.settings: Settings = Settings()
             cls.instance._callbacks: List[Callable[[Settings], None]] = []
 
-            if cls.instance.SCHEMA_ID in Gio.Settings.list_schemas():
+            schema_source = Gio.SettingsSchemaSource.get_default()
+            if (
+                schema_source is not None
+                and schema_source.lookup(cls.instance.SCHEMA_ID, True) is not None
+            ):
                 cls.instance._gsettings: Gio.Settings = Gio.Settings.new(cls.instance.SCHEMA_ID)
                 cls.instance.gsettings_available = True
             else:
