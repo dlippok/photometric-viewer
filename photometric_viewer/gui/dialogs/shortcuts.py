@@ -32,6 +32,7 @@ class ShortcutsWindow:
         s = Adw.ShortcutsSection()
         s.add(Adw.ShortcutsItem(title=_("Export photometry"), action_name="win.export_photometry"))
         s.add(Adw.ShortcutsItem(title=_("Export light distribution curve"), action_name="win.export_ldc_as_image"))
+        s.add(Adw.ShortcutsItem(title=_("Export Luminaire data sheet as PDF"), action_name="win.export_pdf"))
         self._window.add(s)
 
         s = Adw.ShortcutsSection(title=_("Application"))

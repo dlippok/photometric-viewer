@@ -24,6 +24,7 @@ ACCELERATORS = [
     Accelerators(accelerators=["<alt>Up"], action="win.nav.top"),
     Accelerators(accelerators=["<alt>Home"], action="win.nav.home"),
     Accelerators(accelerators=["<control>e"], action="win.export_photometry"),
+    Accelerators(accelerators=["<control>p"], action="win.export_pdf"),
     Accelerators(accelerators=["<shift><control>e"], action="win.export_ldc_as_image"),
     Accelerators(accelerators=["<shift><control>g"], action="win.goto_line"),
     Accelerators(accelerators=["<shift><control>i"], action="win.show_issues"),

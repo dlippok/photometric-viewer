@@ -22,6 +22,13 @@ jobs:
       uses: actions/setup-python@v3
       with:
         python-version: ${{ matrix.python-version }}
+    - name: Install Cairo and GObject dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y gcc libcairo2-dev libgirepository-2.0-dev pkg-config gir1.2-gtk-4.0
+        python -m pip install pycairo PyGObject
+    - name: Install project
+      run: python -m pip install .
     - name: Run tests
       run: |
         make test

@@ -9,6 +9,7 @@ from gi.repository.Gtk import FileChooserDialog, DropTarget
 import photometric_viewer.formats.csv
 import photometric_viewer.formats.format_json
 import photometric_viewer.formats.png
+import photometric_viewer.formats.pdf
 import photometric_viewer.formats.svg
 from photometric_viewer.gui.dialogs.shortcuts import ShortcutsWindow
 from photometric_viewer.photometry.common import import_from_file
@@ -28,6 +29,7 @@ from photometric_viewer.gui.pages.ldc_zoom import LdcZoomPage
 from photometric_viewer.gui.pages.luminaire_count_calc import NumberOfLuminairesCalculationPage
 from photometric_viewer.gui.pages.photometry import PhotometryPage
 from photometric_viewer.gui.pages.photometry_export import PhotometryExportPage
+from photometric_viewer.gui.pages.pdf_export import PdfExportPage
 from photometric_viewer.gui.pages.source import SourceViewPage
 from photometric_viewer.gui.pages.values import IntensityValuesPage
 from photometric_viewer.gui.components.file_watcher import FileWatcher
@@ -76,6 +78,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.values_table_page = IntensityValuesPage()
         self.ldc_export_page = LdcExportPage(on_exported=self.on_export_response, transient_for=self)
         self.photometry_export_page = PhotometryExportPage(on_exported=self.on_export_response, transient_for=self)
+        self.pdf_export_page = PdfExportPage(on_exported=self.on_export_response, transient_for=self)
         self.direct_ratios_page = DirectRatiosPage()
         self.photometry_page = PhotometryPage()
         self.geometry_page = GeometryPage()
@@ -146,6 +149,7 @@ class MainWindow(Adw.ApplicationWindow):
                 ("toggle_sidebar", self.on_toggle_sidebar),
                 ("goto_line", self.on_goto_line),
                 ("show_issues", self.on_show_issues),
+                ("export_pdf", self.on_export_pdf),
                 ("close", self.on_close)
             ]
         )
@@ -169,6 +173,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.geometry_page.set_photometry(luminaire)
         self.ldc_zoom_page.set_photometry(luminaire)
         self.photometry_export_page.set_photometry(luminaire)
+        self.pdf_export_page.set_photometry(luminaire)
         self.number_of_luminaires_calculation_page.set_photometry(luminaire)
 
         self.source_view_page.status_bar.set_source_language(luminaire.metadata.file_format)
@@ -260,6 +265,14 @@ class MainWindow(Adw.ApplicationWindow):
         write_string(file, data)
         self.show_banner(_("Exported as {}").format(file.get_basename()))
 
+    def on_export_pdf(self, *args):
+        if not self.opened_photometry:
+            self.navigation_view.replace([self.empty_page])
+            self.is_empty = True
+            return
+
+        self.navigation_view.push(self.pdf_export_page)
+
     def on_export_response(self, filename):
         self.show_start_page()
         self.show_banner(_("Exported as {}").format(filename))
@@ -342,6 +355,8 @@ class MainWindow(Adw.ApplicationWindow):
         self.save_as_file_chooser.set_file(file)
         self.json_export_file_chooser.set_current_name(f"{filename}.json")
         self.csv_export_file_chooser.set_current_name(f"{filename}.csv")
+        name_without_extension = filename.rsplit(".", 1)[0] if "." in filename else filename
+        self.pdf_export_page.set_current_name(f"{name_without_extension}.pdf")
         self.photometry_export_page.set_current_name(f"{filename}_exported")
 
     def on_active_changed(self, *args):
