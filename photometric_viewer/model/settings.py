@@ -32,3 +32,10 @@ class Settings:
     editor_grid: bool = False
     editor_highlight_current_line: bool = True
     editor_show_line_numbers: bool = True
+    pdf_author: str = ""
+    pdf_custom_description: str = ""
+    pdf_copyright_and_creator: str = ""
+    pdf_custom_header: str = ""
+    pdf_custom_footer: str = ""
+    pdf_page_size: str = "A4"
+    pdf_include_export_details_page: bool = True

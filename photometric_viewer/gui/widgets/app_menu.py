@@ -1,4 +1,5 @@
 import datetime
+from xml.sax.saxutils import escape
 
 from gi.repository import Gtk
 
@@ -41,6 +42,10 @@ class ApplicationMenuButton(Gtk.MenuButton):
                             <item>
                                 <attribute name='label' translatable='yes'>Luminaire data</attribute>
                                 <attribute name='action'>win.export_luminaire_as_json</attribute>
+                            </item>
+                            <item>
+                                <attribute name='label' translatable='yes'>Luminaire data sheet (PDF)</attribute>
+                                <attribute name='action'>win.export_pdf</attribute>
                             </item>
                         </section>
                     </submenu>

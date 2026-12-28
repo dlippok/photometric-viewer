@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 1.0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-11 16:02+0200\n"
+"POT-Creation-Date: 2026-12-28 16:24+0100\n"
 "PO-Revision-Date: 2024-12-29 17:45+0100\n"
 "Last-Translator: Damian Lippok <mail.dalee@gmail.com>\n"
 "Language-Team: German\n"
@@ -15,6 +15,247 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Gtranslator 47.1\n"
+
+#: photometric_viewer/formats/pdf.py:78 photometric_viewer/formats/pdf.py:433
+msgid "Luminaire"
+msgstr "Leuchte"
+
+#: photometric_viewer/formats/pdf.py:79 photometric_viewer/formats/pdf.py:433
+#: photometric_viewer/formats/pdf.py:439
+msgid "Catalog number"
+msgstr "Katalognummer"
+
+#: photometric_viewer/formats/pdf.py:80
+msgid "Manufacturer"
+msgstr "Hersteller"
+
+#: photometric_viewer/formats/pdf.py:81
+msgid "Measurement"
+msgstr "Messung"
+
+#: photometric_viewer/formats/pdf.py:82
+msgid "Date and user"
+msgstr "Datum und Benutzer"
+
+#: photometric_viewer/formats/pdf.py:83
+msgid "File"
+msgstr "Datei"
+
+#: photometric_viewer/formats/pdf.py:88
+#: photometric_viewer/gui/pages/photometry.py:59
+#: photometric_viewer/gui/pages/photometry.py:62
+msgid "Luminous flux"
+msgstr "Leuchtenlichtstrom"
+
+#: photometric_viewer/formats/pdf.py:89 photometric_viewer/formats/pdf.py:232
+#: photometric_viewer/gui/pages/lamp_set.py:62
+#: photometric_viewer/gui/pages/photometry.py:77
+#: photometric_viewer/gui/pages/lamp_set.py:65
+#: photometric_viewer/gui/pages/photometry.py:85
+msgid "Efficacy"
+msgstr "Lichtausbeute"
+
+#: photometric_viewer/formats/pdf.py:90
+#: photometric_viewer/gui/pages/photometry.py:68
+#: photometric_viewer/gui/pages/photometry.py:72
+msgid "Light output ratio"
+msgstr "Leuchtenbetriebswirkungsgrad"
+
+#: photometric_viewer/formats/pdf.py:91
+msgid "Downward flux fraction"
+msgstr "Unterer halbräumlicher Lichtstromanteil"
+
+#: photometric_viewer/formats/pdf.py:178
+#, python-brace-format
+msgid ""
+"Exported with {name} version {version}, developed by {developer} and "
+"licensed under the {license} license."
+msgstr ""
+"Exportiert mit {name} Version {version}, entwickelt von {developer} und "
+"lizenziert unter der {license}-Lizenz."
+
+#: photometric_viewer/formats/pdf.py:192
+msgid "Website"
+msgstr "Webseite"
+
+#: photometric_viewer/formats/pdf.py:193
+msgid "Issue tracker"
+msgstr "Fehlerverfolgung"
+
+#: photometric_viewer/formats/pdf.py:194
+msgid "Support"
+msgstr "Unterstützung"
+
+#: photometric_viewer/formats/pdf.py:221
+#: photometric_viewer/gui/pages/lamp_set.py:49
+msgid "Lamp catalog no."
+msgstr "Katalognummer der Lampe"
+
+#: photometric_viewer/formats/pdf.py:222
+#: photometric_viewer/gui/pages/lamp_set.py:96
+#: photometric_viewer/gui/pages/lamp_set.py:100
+#: photometric_viewer/gui/pages/lamp_set.py:111
+msgid "Color Rendering Index (CRI)"
+msgstr "Farbwiedergabeindex"
+
+#: photometric_viewer/formats/pdf.py:226
+#: photometric_viewer/gui/pages/lamp_set.py:54
+#: photometric_viewer/gui/pages/lamp_set.py:57
+msgid "Initial rating per lamp"
+msgstr "Ursprünglicher Lichtstrom pro Lampe"
+
+#: photometric_viewer/formats/pdf.py:233
+#: photometric_viewer/gui/pages/lamp_set.py:67
+#: photometric_viewer/gui/pages/lamp_set.py:73
+msgid "Lamp position"
+msgstr "Position der Lampe"
+
+#: photometric_viewer/formats/pdf.py:237
+#: photometric_viewer/gui/pages/lamp_set.py:108
+#: photometric_viewer/gui/widgets/content/wattage.py:29
+msgid "Wattage"
+msgstr "Leistung"
+
+#: photometric_viewer/formats/pdf.py:240
+#: photometric_viewer/gui/pages/lamp_set.py:45
+#: photometric_viewer/gui/pages/lamp_set.py:48
+#: photometric_viewer/gui/widgets/content/lamps.py:47
+msgid "Lamp"
+msgstr "Lampe"
+
+#: photometric_viewer/formats/pdf.py:247
+#: photometric_viewer/gui/pages/ballast_set.py:12
+#: photometric_viewer/gui/pages/ballast_set.py:39
+#: photometric_viewer/gui/pages/ballast_set.py:41
+#: photometric_viewer/gui/widgets/content/lamps.py:60
+msgid "Ballast"
+msgstr "Vorschaltgerät"
+
+#: photometric_viewer/formats/pdf.py:249
+#: photometric_viewer/gui/pages/ballast_set.py:42
+msgid "Ballast catalog no."
+msgstr "Katalognummer des Vorschaltgerätes"
+
+#: photometric_viewer/formats/pdf.py:273 photometric_viewer/formats/pdf.py:275
+#: photometric_viewer/gui/pages/lamp_set.py:83
+#: photometric_viewer/gui/pages/lamp_set.py:86
+#: photometric_viewer/gui/widgets/content/temperature.py:37
+msgid "Color temperature"
+msgstr "Farbtemperatur"
+
+#: photometric_viewer/formats/pdf.py:276
+#: photometric_viewer/gui/pages/lamp_set.py:89
+#: photometric_viewer/gui/pages/lamp_set.py:91
+msgid "Color"
+msgstr "Lichtfarbe"
+
+#: photometric_viewer/formats/pdf.py:281 photometric_viewer/formats/pdf.py:283
+#: photometric_viewer/gui/pages/geometry.py:92
+#: photometric_viewer/gui/pages/geometry.py:103
+msgid "Rectangular"
+msgstr "Rechteckig"
+
+#: photometric_viewer/formats/pdf.py:282 photometric_viewer/formats/pdf.py:284
+#: photometric_viewer/gui/pages/geometry.py:96
+#: photometric_viewer/gui/pages/geometry.py:106
+msgid "Round"
+msgstr "Rund"
+
+#: photometric_viewer/formats/pdf.py:285
+#: photometric_viewer/gui/pages/geometry.py:112
+msgid "Point"
+msgstr "Punktförmig"
+
+#: photometric_viewer/formats/pdf.py:286
+#: photometric_viewer/gui/pages/geometry.py:109
+msgid "Sphere"
+msgstr "Kugel"
+
+#: photometric_viewer/formats/pdf.py:288
+#: photometric_viewer/gui/pages/geometry.py:115
+msgid "Horizontal cylinder oriented along luminaire width"
+msgstr "Horizontaler Zylinder entlang Leuchtenbreite"
+
+#: photometric_viewer/formats/pdf.py:291
+#: photometric_viewer/gui/pages/geometry.py:118
+msgid "Horizontal cylinder oriented along luminaire length"
+msgstr "Horizontaler Zylinder entlang Leuchtenlänge"
+
+#: photometric_viewer/formats/pdf.py:294
+#: photometric_viewer/gui/pages/geometry.py:121
+msgid "Ellipse oriented along luminaire width"
+msgstr "Ellipse entlang Leuchtenbreite"
+
+#: photometric_viewer/formats/pdf.py:297
+#: photometric_viewer/gui/pages/geometry.py:124
+msgid "Ellipse oriented along luminaire length"
+msgstr "Ellipse entlang Leuchtenlänge"
+
+#: photometric_viewer/formats/pdf.py:300
+#: photometric_viewer/gui/pages/geometry.py:127
+msgid "Ellipsoid oriented along luminaire width"
+msgstr "Ellipsoid entlang Leuchtenbreite"
+
+#: photometric_viewer/formats/pdf.py:303
+#: photometric_viewer/gui/pages/geometry.py:130
+msgid "Ellipsoid oriented along luminaire length"
+msgstr "Ellipsoid entlang Leuchtenlänge"
+
+#: photometric_viewer/formats/pdf.py:316
+msgid "Luminaire geometry"
+msgstr "Leuchtengeometrie"
+
+#: photometric_viewer/formats/pdf.py:352
+msgid "Luminous opening geometry"
+msgstr "Geometrie der Lichtaustrittsfläche"
+
+#: photometric_viewer/formats/pdf.py:393 photometric_viewer/formats/pdf.py:394
+msgid "Photometric report"
+msgstr "Photometrischer Bericht"
+
+#: photometric_viewer/formats/pdf.py:420
+msgid "Photometric Viewer"
+msgstr "Photometrie"
+
+#: photometric_viewer/formats/pdf.py:464 photometric_viewer/formats/pdf.py:470
+#: photometric_viewer/gui/widgets/content/photometry.py:29
+msgid "Photometric properties"
+msgstr "Photometrische Eigenschaften"
+
+#: photometric_viewer/formats/pdf.py:478
+msgid "Lamps and ballasts"
+msgstr "Lampen und Vorschaltgeräte"
+
+#: photometric_viewer/formats/pdf.py:498
+#: photometric_viewer/gui/pages/direct_ratios.py:14
+#: photometric_viewer/gui/widgets/content/photometry.py:41
+#: photometric_viewer/gui/widgets/content/photometry.py:40
+msgid "Direct ratios for room indices"
+msgstr "Direkt-Nutzlichtstrom-Anteile für Raumindizien"
+
+#: photometric_viewer/formats/pdf.py:504
+msgid "Room index"
+msgstr "Raumindex"
+
+#: photometric_viewer/formats/pdf.py:505
+msgid "Direct ratio"
+msgstr "Direktverhältnis"
+
+#: photometric_viewer/formats/pdf.py:513
+#: photometric_viewer/gui/pages/values.py:14
+#: photometric_viewer/gui/widgets/content/photometry.py:52
+#: photometric_viewer/gui/widgets/content/photometry.py:51
+msgid "Intensity values"
+msgstr "Lichtstärken"
+
+#: photometric_viewer/formats/pdf_layout.py:108
+msgid "Page 9999"
+msgstr "Seite 9999"
+
+#: photometric_viewer/formats/pdf_layout.py:594
+#, python-brace-format
+msgid "Page {page_number}"
+msgstr "Seite {page_number}"
 
 #: photometric_viewer/gui/dialogs/file_chooser.py:15
 #: photometric_viewer/gui/pages/photometry_export.py:99
@@ -30,176 +271,43 @@ msgid "CSV files"
 msgstr "CSV-Dateien"
 
 #: photometric_viewer/gui/dialogs/file_chooser.py:45
+#, fuzzy
+msgid "PDF files"
+msgstr "Alle Dateien"
+
+#: photometric_viewer/gui/dialogs/file_chooser.py:56
 #: photometric_viewer/gui/pages/ldc_export.py:77
+#: photometric_viewer/gui/dialogs/file_chooser.py:45
 msgid "PNG raster graphics"
 msgstr "PNG-Rastergrafik"
 
-#: photometric_viewer/gui/dialogs/file_chooser.py:48
+#: photometric_viewer/gui/dialogs/file_chooser.py:59
 #: photometric_viewer/gui/pages/ldc_export.py:83
+#: photometric_viewer/gui/dialogs/file_chooser.py:48
 msgid "SVG vector graphics"
 msgstr "SVG-Vektorgrafik"
 
+#: photometric_viewer/gui/dialogs/file_chooser.py:73
 #: photometric_viewer/gui/dialogs/file_chooser.py:62
 msgid "All photometric files"
 msgstr "Alle Photometriedateien"
 
-#: photometric_viewer/gui/dialogs/file_chooser.py:66
+#: photometric_viewer/gui/dialogs/file_chooser.py:77
 #: photometric_viewer/gui/pages/photometry_export.py:94
+#: photometric_viewer/gui/dialogs/file_chooser.py:66
 msgid "IESNA (*.ies)"
 msgstr "IESNA (*.ies)"
 
-#: photometric_viewer/gui/dialogs/file_chooser.py:69
+#: photometric_viewer/gui/dialogs/file_chooser.py:80
 #: photometric_viewer/gui/pages/photometry_export.py:89
+#: photometric_viewer/gui/dialogs/file_chooser.py:69
 msgid "EULUMDAT (*.ldt)"
 msgstr "EULUMDAT (*.ldt)"
 
+#: photometric_viewer/gui/dialogs/file_chooser.py:83
 #: photometric_viewer/gui/dialogs/file_chooser.py:72
 msgid "All Files"
 msgstr "Alle Dateien"
-
-#: photometric_viewer/gui/dialogs/preferences.py:17
-msgid "Application Settings"
-msgstr "Einstellungen"
-
-#: photometric_viewer/gui/dialogs/preferences.py:24
-msgid "Editor"
-msgstr "Editor"
-
-#: photometric_viewer/gui/dialogs/preferences.py:36
-msgid "Local settings"
-msgstr "Lokale Einstellungen"
-
-#: photometric_viewer/gui/dialogs/preferences.py:37
-msgid ""
-"Preferred units of measurement and display settings related to your local "
-"area"
-msgstr "Bevorzugte Längeneinheiten und Einstellungen zu deinem Standort"
-
-#: photometric_viewer/gui/dialogs/preferences.py:52
-msgid "Use units from photometric file"
-msgstr "Benutze Einheiten aus der Photometriedatei"
-
-#: photometric_viewer/gui/dialogs/preferences.py:66
-msgid "Preferred length units"
-msgstr "Bevorzugte Längeneinheiten"
-
-#: photometric_viewer/gui/dialogs/preferences.py:68
-msgid "Meters"
-msgstr "Meter"
-
-#: photometric_viewer/gui/dialogs/preferences.py:69
-msgid "Centimeters"
-msgstr "Zentimeter"
-
-#: photometric_viewer/gui/dialogs/preferences.py:70
-msgid "Millimeters"
-msgstr "Millimeter"
-
-#: photometric_viewer/gui/dialogs/preferences.py:71
-msgid "Feet"
-msgstr "Fuß"
-
-#: photometric_viewer/gui/dialogs/preferences.py:72
-msgid "Inches"
-msgstr "Zoll"
-
-#: photometric_viewer/gui/dialogs/preferences.py:100
-msgid "Electricity price per kWh"
-msgstr "Strompreis pro kWh"
-
-#: photometric_viewer/gui/dialogs/preferences.py:125
-msgid "Photometric diagram"
-msgstr "Lichtverteilungskurve"
-
-#: photometric_viewer/gui/dialogs/preferences.py:126
-msgid "Apperance of light distribution diagram"
-msgstr "Aussehen der Lichtverteilungskurve"
-
-#: photometric_viewer/gui/dialogs/preferences.py:143
-#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:98
-msgid "Theme"
-msgstr "Design"
-
-#: photometric_viewer/gui/dialogs/preferences.py:166
-#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:89
-msgid "Simple"
-msgstr "Einfach"
-
-#: photometric_viewer/gui/dialogs/preferences.py:172
-#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:90
-msgid "Detailed"
-msgstr "Detaliert"
-
-#: photometric_viewer/gui/dialogs/preferences.py:180
-#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:87
-msgid "Style"
-msgstr "Stil"
-
-#: photometric_viewer/gui/dialogs/preferences.py:199
-#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:117
-msgid "Max value"
-msgstr "Größter Wert"
-
-#: photometric_viewer/gui/dialogs/preferences.py:205
-#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:118
-msgid "Round number"
-msgstr "Runde Zahl"
-
-#: photometric_viewer/gui/dialogs/preferences.py:213
-#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:115
-msgid "Snap guides to"
-msgstr "Richte Hilfslinien an"
-
-#: photometric_viewer/gui/dialogs/preferences.py:231
-#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:127
-msgid "Both"
-msgstr "Beide"
-
-#: photometric_viewer/gui/dialogs/preferences.py:237
-#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:128
-msgid "Only relevant"
-msgstr "Nur relevante"
-
-#: photometric_viewer/gui/dialogs/preferences.py:245
-#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:125
-msgid "Display half spaces"
-msgstr "Halbräume"
-
-#: photometric_viewer/gui/dialogs/preferences.py:259
-msgid "Appearance"
-msgstr "Erscheinungsbild"
-
-#: photometric_viewer/gui/dialogs/preferences.py:260
-msgid "Appearance of the source text editor"
-msgstr "Erscheinungsbild des Quellcodeeditors"
-
-#: photometric_viewer/gui/dialogs/preferences.py:269
-msgid "Show line numbers"
-msgstr "Zeilennummern anzeigen"
-
-#: photometric_viewer/gui/dialogs/preferences.py:276
-msgid "Highlight current line"
-msgstr "Aktuelle Zeile hervorheben"
-
-#: photometric_viewer/gui/dialogs/preferences.py:283
-msgid "Show grid pattern"
-msgstr "Raster anzeigen"
-
-#: photometric_viewer/gui/dialogs/preferences.py:294
-msgid "Behavior"
-msgstr "Verhalten"
-
-#: photometric_viewer/gui/dialogs/preferences.py:295
-msgid "Behavior of the source text editor"
-msgstr "Verhalten des Quellcodeeditors"
-
-#: photometric_viewer/gui/dialogs/preferences.py:304
-msgid "Word warp"
-msgstr "Textumbruch"
-
-#: photometric_viewer/gui/dialogs/preferences.py:310
-msgid "Save changes automatically"
-msgstr "Änderungen automatisch speichern"
 
 #: photometric_viewer/gui/dialogs/shortcuts.py:8
 msgid "Editing"
@@ -210,7 +318,7 @@ msgid "Open file"
 msgstr "Datei Öffnen"
 
 #: photometric_viewer/gui/dialogs/shortcuts.py:11
-#: photometric_viewer/gui/window.py:483
+#: photometric_viewer/gui/window.py:540 photometric_viewer/gui/window.py:483
 msgid "Save"
 msgstr "Speichern"
 
@@ -275,216 +383,188 @@ msgstr "Als Photometriedatei exportieren"
 msgid "Export light distribution curve"
 msgstr "Exportiere Lichtverteilungskurve"
 
+#: photometric_viewer/gui/dialogs/shortcuts.py:35
+msgid "Export Luminaire data sheet as PDF"
+msgstr "Leuchtendatenblatt als PDF exportieren"
+
+#: photometric_viewer/gui/dialogs/shortcuts.py:38
 #: photometric_viewer/gui/dialogs/shortcuts.py:37
 msgid "Application"
 msgstr "Anwendung"
 
+#: photometric_viewer/gui/dialogs/shortcuts.py:39
 #: photometric_viewer/gui/dialogs/shortcuts.py:38
 msgid "New window"
 msgstr "Neues Fenster"
 
+#: photometric_viewer/gui/dialogs/shortcuts.py:40
 #: photometric_viewer/gui/dialogs/shortcuts.py:39
 msgid "Close window"
 msgstr "Fenster schließen"
 
+#: photometric_viewer/gui/dialogs/shortcuts.py:41
 #: photometric_viewer/gui/dialogs/shortcuts.py:40
 msgid "Preferences"
 msgstr "Einstellungen"
 
+#: photometric_viewer/gui/dialogs/shortcuts.py:42
 #: photometric_viewer/gui/dialogs/shortcuts.py:41
 msgid "Keyboard shortcuts"
 msgstr "Testenkürzel"
 
-#: photometric_viewer/gui/pages/ballast_set.py:12
-#: photometric_viewer/gui/pages/ballast_set.py:39
-#: photometric_viewer/gui/pages/ballast_set.py:41
-#: photometric_viewer/gui/widgets/content/lamps.py:60
-msgid "Ballast"
-msgstr "Vorschaltgerät"
+#: photometric_viewer/gui/dialogs/preferences.py:17
+msgid "Application Settings"
+msgstr "Einstellungen"
 
-#: photometric_viewer/gui/pages/ballast_set.py:42
-msgid "Ballast catalog no."
-msgstr "Katalognummer des Vorschaltgerätes"
+#: photometric_viewer/gui/dialogs/preferences.py:24
+msgid "Editor"
+msgstr "Editor"
 
-#: photometric_viewer/gui/pages/lamp_set.py:45
-#: photometric_viewer/gui/pages/lamp_set.py:48
-#: photometric_viewer/gui/widgets/content/lamps.py:47
-msgid "Lamp"
-msgstr "Lampe"
+#: photometric_viewer/gui/dialogs/preferences.py:36
+msgid "Local settings"
+msgstr "Lokale Einstellungen"
 
-#: photometric_viewer/gui/pages/lamp_set.py:47
-msgid "Number of lamps"
-msgstr "Anzahl der Lampen"
-
-#: photometric_viewer/gui/pages/lamp_set.py:49
-msgid "Lamp catalog no."
-msgstr "Katalognummer der Lampe"
-
-#: photometric_viewer/gui/pages/lamp_set.py:57
-msgid "Initial rating per lamp"
-msgstr "Ursprünglicher Lichtstrom pro Lampe"
-
-#: photometric_viewer/gui/pages/lamp_set.py:59
-msgid "Luminous flux emitted by the lamp."
-msgstr "Von der Lampe ausgestrahlter Lichtstrom."
-
-#: photometric_viewer/gui/pages/lamp_set.py:65
-#: photometric_viewer/gui/pages/photometry.py:85
-msgid "Efficacy"
-msgstr "Lichtausbeute"
-
-#: photometric_viewer/gui/pages/lamp_set.py:70
+#: photometric_viewer/gui/dialogs/preferences.py:37
 msgid ""
-"Ratio of luminous flux emitted by the lamp to the power consumed by the lamp."
-msgstr ""
-"Verhältnis zwischen dem von der Lampe abgegebenen Lichtstrom und der von der "
-"Lampe aufgenommenen Leistung."
+"Preferred units of measurement and display settings related to your local "
+"area"
+msgstr "Bevorzugte Längeneinheiten und Einstellungen zu deinem Standort"
 
-#: photometric_viewer/gui/pages/lamp_set.py:73
-msgid "Lamp position"
-msgstr "Position der Lampe"
+#: photometric_viewer/gui/dialogs/preferences.py:52
+msgid "Use units from photometric file"
+msgstr "Benutze Einheiten aus der Photometriedatei"
 
-#: photometric_viewer/gui/pages/lamp_set.py:91
-msgid "Color"
-msgstr "Lichtfarbe"
+#: photometric_viewer/gui/dialogs/preferences.py:66
+msgid "Preferred length units"
+msgstr "Bevorzugte Längeneinheiten"
 
-#: photometric_viewer/gui/pages/lamp_set.py:93
-msgid "Light color as specified by the manufacturer."
-msgstr "Lichtfarbe gemäß Herstellerangaben."
+#: photometric_viewer/gui/dialogs/preferences.py:68
+msgid "Meters"
+msgstr "Meter"
 
-#: photometric_viewer/gui/pages/lamp_set.py:100
-#: photometric_viewer/gui/pages/lamp_set.py:111
-msgid "Color Rendering Index (CRI)"
-msgstr "Farbwiedergabeindex"
+#: photometric_viewer/gui/dialogs/preferences.py:69
+msgid "Centimeters"
+msgstr "Zentimeter"
 
-#: photometric_viewer/gui/pages/lamp_set.py:105
-#: photometric_viewer/gui/pages/lamp_set.py:114
-msgid ""
-"Measure of the ability of a light source to reproduce the colors of various "
-"objects faithfully in comparison with an ideal or natural light source."
-msgstr ""
-"Bechreibt die Fähigkeit der Lichtquelle, die Farben verschiedener Objekte im "
-"Vergleich zu einer idealen oder natürlichen Lichtquelle getreu wiederzugeben."
+#: photometric_viewer/gui/dialogs/preferences.py:70
+msgid "Millimeters"
+msgstr "Millimeter"
 
-#: photometric_viewer/gui/pages/direct_ratios.py:14
-#: photometric_viewer/gui/widgets/content/photometry.py:40
-msgid "Direct ratios for room indices"
-msgstr "Direkt-Nutzlichtstrom-Anteile für Raumindizien"
+#: photometric_viewer/gui/dialogs/preferences.py:71
+msgid "Feet"
+msgstr "Fuß"
 
-#: photometric_viewer/gui/pages/direct_ratios.py:19
-#: photometric_viewer/gui/pages/geometry.py:20
-#: photometric_viewer/gui/pages/photometry.py:22
-#: photometric_viewer/gui/pages/values.py:35
-msgid "No content to display"
-msgstr "Kein Inhalt zum Anzeigen"
+#: photometric_viewer/gui/dialogs/preferences.py:72
+msgid "Inches"
+msgstr "Zoll"
 
-#: photometric_viewer/gui/pages/direct_ratios.py:20
-msgid "Photometric file doesn't contain any direct ratios for room indices"
-msgstr "Photometire enthält keine Direkt-Nutzlichtstrom-Anteile für Raumindizien"
+#: photometric_viewer/gui/dialogs/preferences.py:100
+msgid "Electricity price per kWh"
+msgstr "Strompreis pro kWh"
 
-#: photometric_viewer/gui/pages/direct_ratios.py:54
-msgid "Room index: {:.2f}"
-msgstr "Raumindex: {:.2f}"
+#: photometric_viewer/gui/dialogs/preferences.py:125
+msgid "Photometric diagram"
+msgstr "Lichtverteilungskurve"
 
-#: photometric_viewer/gui/pages/geometry.py:16
-#: photometric_viewer/gui/widgets/content/photometry.py:62
-msgid "Geometry"
-msgstr "Geometrie"
+#: photometric_viewer/gui/dialogs/preferences.py:126
+msgid "Apperance of light distribution diagram"
+msgstr "Aussehen der Lichtverteilungskurve"
 
-#: photometric_viewer/gui/pages/geometry.py:21
-msgid "Photometric file doesn't contain any geometry"
-msgstr "Photometriedatei enthält keine Geometrieinformationen"
+#: photometric_viewer/gui/dialogs/preferences.py:143
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:105
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:98
+msgid "Theme"
+msgstr "Design"
 
-#: photometric_viewer/gui/pages/geometry.py:92
-#: photometric_viewer/gui/pages/geometry.py:96
-msgid "Luminaire shape"
-msgstr "Form der Leuchte"
+#: photometric_viewer/gui/dialogs/preferences.py:166
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:96
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:89
+msgid "Simple"
+msgstr "Einfach"
 
-#: photometric_viewer/gui/pages/geometry.py:92
-#: photometric_viewer/gui/pages/geometry.py:103
-msgid "Rectangular"
-msgstr "Rechteckig"
+#: photometric_viewer/gui/dialogs/preferences.py:172
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:97
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:90
+msgid "Detailed"
+msgstr "Detaliert"
 
-#: photometric_viewer/gui/pages/geometry.py:93
-#: photometric_viewer/gui/pages/geometry.py:97
-msgid "Luminaire dimensions"
-msgstr "Abmessungen der Leuchte"
+#: photometric_viewer/gui/dialogs/preferences.py:180
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:94
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:87
+msgid "Style"
+msgstr "Stil"
 
-#: photometric_viewer/gui/pages/geometry.py:96
-#: photometric_viewer/gui/pages/geometry.py:106
-msgid "Round"
-msgstr "Rund"
+#: photometric_viewer/gui/dialogs/preferences.py:199
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:124
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:117
+msgid "Max value"
+msgstr "Größter Wert"
 
-#: photometric_viewer/gui/pages/geometry.py:103
-#: photometric_viewer/gui/pages/geometry.py:106
-#: photometric_viewer/gui/pages/geometry.py:109
-#: photometric_viewer/gui/pages/geometry.py:112
-#: photometric_viewer/gui/pages/geometry.py:115
-#: photometric_viewer/gui/pages/geometry.py:118
-#: photometric_viewer/gui/pages/geometry.py:121
-#: photometric_viewer/gui/pages/geometry.py:124
-#: photometric_viewer/gui/pages/geometry.py:127
-#: photometric_viewer/gui/pages/geometry.py:130
-msgid "Luminous opening shape"
-msgstr "Form der Lichtaustrittfläche"
+#: photometric_viewer/gui/dialogs/preferences.py:205
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:125
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:118
+msgid "Round number"
+msgstr "Runde Zahl"
 
-#: photometric_viewer/gui/pages/geometry.py:109
-msgid "Sphere"
-msgstr "Kugel"
+#: photometric_viewer/gui/dialogs/preferences.py:213
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:122
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:115
+msgid "Snap guides to"
+msgstr "Richte Hilfslinien an"
 
-#: photometric_viewer/gui/pages/geometry.py:112
-msgid "Point"
-msgstr "Punktförmig"
+#: photometric_viewer/gui/dialogs/preferences.py:231
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:134
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:127
+msgid "Both"
+msgstr "Beide"
 
-#: photometric_viewer/gui/pages/geometry.py:115
-msgid "Horizontal cylinder oriented along luminaire width"
-msgstr "Horizontaler Zylinder entlang Leuchtenbreite"
+#: photometric_viewer/gui/dialogs/preferences.py:237
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:135
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:128
+msgid "Only relevant"
+msgstr "Nur relevante"
 
-#: photometric_viewer/gui/pages/geometry.py:118
-msgid "Horizontal cylinder oriented along luminaire length"
-msgstr "Horizontaler Zylinder entlang Leuchtenlänge"
+#: photometric_viewer/gui/dialogs/preferences.py:245
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:132
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:125
+msgid "Display half spaces"
+msgstr "Halbräume"
 
-#: photometric_viewer/gui/pages/geometry.py:121
-msgid "Ellipse oriented along luminaire width"
-msgstr "Ellipse entlang Leuchtenbreite"
+#: photometric_viewer/gui/dialogs/preferences.py:259
+msgid "Appearance"
+msgstr "Erscheinungsbild"
 
-#: photometric_viewer/gui/pages/geometry.py:124
-msgid "Ellipse oriented along luminaire length"
-msgstr "Ellipse entlang Leuchtenlänge"
+#: photometric_viewer/gui/dialogs/preferences.py:260
+msgid "Appearance of the source text editor"
+msgstr "Erscheinungsbild des Quellcodeeditors"
 
-#: photometric_viewer/gui/pages/geometry.py:127
-msgid "Ellipsoid oriented along luminaire width"
-msgstr "Ellipsoid entlang Leuchtenbreite"
+#: photometric_viewer/gui/dialogs/preferences.py:269
+msgid "Show line numbers"
+msgstr "Zeilennummern anzeigen"
 
-#: photometric_viewer/gui/pages/geometry.py:130
-msgid "Ellipsoid oriented along luminaire length"
-msgstr "Ellipsoid entlang Leuchtenlänge"
+#: photometric_viewer/gui/dialogs/preferences.py:276
+msgid "Highlight current line"
+msgstr "Aktuelle Zeile hervorheben"
 
-#: photometric_viewer/gui/pages/geometry.py:137
-#: photometric_viewer/gui/pages/geometry.py:140
-#: photometric_viewer/gui/pages/geometry.py:145
-msgid "Luminous opening dimensions"
-msgstr "Abmessungen der Lichtaustrittfläche"
+#: photometric_viewer/gui/dialogs/preferences.py:283
+msgid "Show grid pattern"
+msgstr "Raster anzeigen"
 
-#: photometric_viewer/gui/pages/geometry.py:147
-msgid "Luminous opening height"
-msgstr "Höhe der Lichtaustrittfläche"
+#: photometric_viewer/gui/dialogs/preferences.py:294
+msgid "Behavior"
+msgstr "Verhalten"
 
-#: photometric_viewer/gui/pages/geometry.py:154
-msgid "Luminaire type"
-msgstr "Typ der Leuchte"
+#: photometric_viewer/gui/dialogs/preferences.py:295
+msgid "Behavior of the source text editor"
+msgstr "Verhalten des Quellcodeeditors"
 
-#: photometric_viewer/gui/pages/geometry.py:166
-msgid "Point source with symmetry about the vertical axis"
-msgstr "Punktquelle mit Symmetrie zur vertikalen Achse"
+#: photometric_viewer/gui/dialogs/preferences.py:304
+msgid "Word warp"
+msgstr "Textumbruch"
 
-#: photometric_viewer/gui/pages/geometry.py:168
-msgid "Linear luminaire"
-msgstr "Linienquelle"
-
-#: photometric_viewer/gui/pages/geometry.py:170
-msgid "Point source with any other symmetry"
-msgstr "Punktquelle mit anderer Symmetrie"
+#: photometric_viewer/gui/dialogs/preferences.py:310
+msgid "Save changes automatically"
+msgstr "Änderungen automatisch speichern"
 
 #: photometric_viewer/gui/pages/ldc_export.py:19
 msgid "Export Light Distribution Curve"
@@ -494,62 +574,10 @@ msgstr "Exportiere Lichtverteilungskurve"
 msgid "Preview"
 msgstr "Vorschau"
 
-#: photometric_viewer/gui/pages/ldc_zoom.py:16
-msgid "Light Distribution Curve"
-msgstr "Lichtverteilungskurve"
-
 #: photometric_viewer/gui/pages/luminaire_count_calc.py:17
 #: photometric_viewer/gui/widgets/luminaire_count/luminaire_count.py:13
 msgid "Required number of luminaires"
 msgstr "Benötigte Anzahl an Leuchten"
-
-#: photometric_viewer/gui/pages/photometry.py:17
-msgid "Photometric Properties"
-msgstr "Photometrische Eigenschaften"
-
-#: photometric_viewer/gui/pages/photometry.py:23
-msgid "Photometric file doesn't contain any photometric properties"
-msgstr "Photometriedatei enthält keine Photometrieeigenschaften"
-
-#: photometric_viewer/gui/pages/photometry.py:62
-msgid "Luminous flux"
-msgstr "Leuchtenlichtstrom"
-
-#: photometric_viewer/gui/pages/photometry.py:65
-msgid "Total amount of light emitted by the luminaire."
-msgstr "Die gesamte von der Leuchte abgegebene Lichtmenge."
-
-#: photometric_viewer/gui/pages/photometry.py:72
-msgid "Light output ratio"
-msgstr "Leuchtenbetriebswirkungsgrad"
-
-#: photometric_viewer/gui/pages/photometry.py:78
-msgid ""
-"Ratio of luminous flux emitted by the luminaire to the luminous flux emitted "
-"by the lamps."
-msgstr ""
-"Verhältnis zwischen dem von der Leuchte abgegebenen Lichtstrom und dem von "
-"den Lampen abgegebenen Lichtstrom."
-
-#: photometric_viewer/gui/pages/photometry.py:90
-msgid ""
-"Ratio of luminous flux emitted by the luminaire to the power consumed by the "
-"luminaire."
-msgstr ""
-"Verhältnis zwischen dem von der Leuchte abgegebenen Lichtstrom und der von "
-"der Leuchte aufgenommenen Leistung."
-
-#: photometric_viewer/gui/pages/photometry.py:97
-msgid "Downward flux fraction (DFF)"
-msgstr "Unterer halbräumlicher Lichtstromanteil"
-
-#: photometric_viewer/gui/pages/photometry.py:104
-msgid ""
-"Ratio of luminous flux emitted by the luminaire in the downward hemisphere "
-"to the luminous flux emitted by the luminaire in all directions."
-msgstr ""
-"Verhältnis des von der Leuchte in dem nach unten gerichteten Halbraum "
-"abgestrahlten Lichtstroms zu dem Gesamtlichtstrom."
 
 #: photometric_viewer/gui/pages/photometry_export.py:23
 msgid "Export Photometric File"
@@ -560,14 +588,42 @@ msgid "untitled"
 msgstr "Unbenannt"
 
 #: photometric_viewer/gui/pages/photometry_export.py:55
+#: photometric_viewer/gui/pages/pdf_export.py:87
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:142
 #: photometric_viewer/gui/widgets/ldc_export/file_properties.py:134
 msgid "Export"
 msgstr "Exportieren"
 
-#: photometric_viewer/gui/pages/values.py:14
-#: photometric_viewer/gui/widgets/content/photometry.py:51
-msgid "Intensity values"
-msgstr "Lichtstärken"
+#: photometric_viewer/gui/pages/content.py:16
+#: photometric_viewer/gui/pages/empty.py:24 photometric_viewer/gui/window.py:48
+#: photometric_viewer/gui/window.py:44
+msgid "Photometry"
+msgstr "Photometrie"
+
+#: photometric_viewer/gui/pages/empty.py:25
+msgid "Open photometric file to display it here"
+msgstr "Öffnen Sie eine Photometriedatei, um diese hier anzuzeigen"
+
+#: photometric_viewer/gui/pages/direct_ratios.py:19
+#: photometric_viewer/gui/pages/values.py:35
+#: photometric_viewer/gui/pages/geometry.py:20
+#: photometric_viewer/gui/pages/photometry.py:19
+#: photometric_viewer/gui/pages/photometry.py:22
+msgid "No content to display"
+msgstr "Kein Inhalt zum Anzeigen"
+
+#: photometric_viewer/gui/pages/direct_ratios.py:20
+msgid "Photometric file doesn't contain any direct ratios for room indices"
+msgstr ""
+"Photometire enthält keine Direkt-Nutzlichtstrom-Anteile für Raumindizien"
+
+#: photometric_viewer/gui/pages/direct_ratios.py:54
+msgid "Room index: {:.2f}"
+msgstr "Raumindex: {:.2f}"
+
+#: photometric_viewer/gui/pages/ldc_zoom.py:16
+msgid "Light Distribution Curve"
+msgstr "Lichtverteilungskurve"
 
 #: photometric_viewer/gui/pages/values.py:25
 msgid "C Plane"
@@ -595,18 +651,203 @@ msgid "Select a particular C plane or gamma angle to display the values"
 msgstr ""
 "Wählen Sie eine C-Ebene oder einen Gamma-Winkel um die Werte anzuzeigen"
 
-#: photometric_viewer/gui/pages/content.py:16
-#: photometric_viewer/gui/pages/empty.py:24 photometric_viewer/gui/window.py:44
-msgid "Photometry"
-msgstr "Photometrie"
+#: photometric_viewer/gui/pages/geometry.py:16
+#: photometric_viewer/gui/widgets/content/photometry.py:63
+#: photometric_viewer/gui/widgets/content/photometry.py:62
+msgid "Geometry"
+msgstr "Geometrie"
 
-#: photometric_viewer/gui/pages/empty.py:25
-msgid "Open photometric file to display it here"
-msgstr "Öffnen Sie eine Photometriedatei, um diese hier anzuzeigen"
+#: photometric_viewer/gui/pages/geometry.py:21
+msgid "Photometric file doesn't contain any geometry"
+msgstr "Photometriedatei enthält keine Geometrieinformationen"
+
+#: photometric_viewer/gui/pages/geometry.py:92
+#: photometric_viewer/gui/pages/geometry.py:96
+msgid "Luminaire shape"
+msgstr "Form der Leuchte"
+
+#: photometric_viewer/gui/pages/geometry.py:93
+#: photometric_viewer/gui/pages/geometry.py:97
+msgid "Luminaire dimensions"
+msgstr "Abmessungen der Leuchte"
+
+#: photometric_viewer/gui/pages/geometry.py:103
+#: photometric_viewer/gui/pages/geometry.py:106
+#: photometric_viewer/gui/pages/geometry.py:109
+#: photometric_viewer/gui/pages/geometry.py:112
+#: photometric_viewer/gui/pages/geometry.py:115
+#: photometric_viewer/gui/pages/geometry.py:118
+#: photometric_viewer/gui/pages/geometry.py:121
+#: photometric_viewer/gui/pages/geometry.py:124
+#: photometric_viewer/gui/pages/geometry.py:127
+#: photometric_viewer/gui/pages/geometry.py:130
+msgid "Luminous opening shape"
+msgstr "Form der Lichtaustrittfläche"
+
+#: photometric_viewer/gui/pages/geometry.py:137
+#: photometric_viewer/gui/pages/geometry.py:140
+#: photometric_viewer/gui/pages/geometry.py:145
+msgid "Luminous opening dimensions"
+msgstr "Abmessungen der Lichtaustrittfläche"
+
+#: photometric_viewer/gui/pages/geometry.py:147
+msgid "Luminous opening height"
+msgstr "Höhe der Lichtaustrittfläche"
+
+#: photometric_viewer/gui/pages/geometry.py:154
+msgid "Luminaire type"
+msgstr "Typ der Leuchte"
+
+#: photometric_viewer/gui/pages/geometry.py:166
+msgid "Point source with symmetry about the vertical axis"
+msgstr "Punktquelle mit Symmetrie zur vertikalen Achse"
+
+#: photometric_viewer/gui/pages/geometry.py:168
+msgid "Linear luminaire"
+msgstr "Linienquelle"
+
+#: photometric_viewer/gui/pages/geometry.py:170
+msgid "Point source with any other symmetry"
+msgstr "Punktquelle mit anderer Symmetrie"
+
+#: photometric_viewer/gui/pages/lamp_set.py:47
+msgid "Number of lamps"
+msgstr "Anzahl der Lampen"
+
+#: photometric_viewer/gui/pages/lamp_set.py:56
+#: photometric_viewer/gui/pages/lamp_set.py:59
+msgid "Luminous flux emitted by the lamp."
+msgstr "Von der Lampe ausgestrahlter Lichtstrom."
+
+#: photometric_viewer/gui/pages/lamp_set.py:64
+#: photometric_viewer/gui/pages/lamp_set.py:70
+msgid ""
+"Ratio of luminous flux emitted by the lamp to the power consumed by the lamp."
+msgstr ""
+"Verhältnis zwischen dem von der Lampe abgegebenen Lichtstrom und der von der "
+"Lampe aufgenommenen Leistung."
+
+#: photometric_viewer/gui/pages/lamp_set.py:91
+#: photometric_viewer/gui/pages/lamp_set.py:93
+msgid "Light color as specified by the manufacturer."
+msgstr "Lichtfarbe gemäß Herstellerangaben."
+
+#: photometric_viewer/gui/pages/lamp_set.py:99
+#: photometric_viewer/gui/pages/lamp_set.py:105
+#: photometric_viewer/gui/pages/lamp_set.py:114
+msgid ""
+"Measure of the ability of a light source to reproduce the colors of various "
+"objects faithfully in comparison with an ideal or natural light source."
+msgstr ""
+"Bechreibt die Fähigkeit der Lichtquelle, die Farben verschiedener Objekte im "
+"Vergleich zu einer idealen oder natürlichen Lichtquelle getreu wiederzugeben."
+
+#: photometric_viewer/gui/pages/photometry.py:14
+#: photometric_viewer/gui/pages/photometry.py:17
+msgid "Photometric Properties"
+msgstr "Photometrische Eigenschaften"
+
+#: photometric_viewer/gui/pages/photometry.py:20
+#: photometric_viewer/gui/pages/photometry.py:23
+msgid "Photometric file doesn't contain any photometric properties"
+msgstr "Photometriedatei enthält keine Photometrieeigenschaften"
+
+#: photometric_viewer/gui/pages/photometry.py:62
+#: photometric_viewer/gui/pages/photometry.py:65
+msgid "Total amount of light emitted by the luminaire."
+msgstr "Die gesamte von der Leuchte abgegebene Lichtmenge."
+
+#: photometric_viewer/gui/pages/photometry.py:71
+#: photometric_viewer/gui/pages/photometry.py:78
+msgid ""
+"Ratio of luminous flux emitted by the luminaire to the luminous flux emitted "
+"by the lamps."
+msgstr ""
+"Verhältnis zwischen dem von der Leuchte abgegebenen Lichtstrom und dem von "
+"den Lampen abgegebenen Lichtstrom."
+
+#: photometric_viewer/gui/pages/photometry.py:80
+#: photometric_viewer/gui/pages/photometry.py:90
+msgid ""
+"Ratio of luminous flux emitted by the luminaire to the power consumed by the "
+"luminaire."
+msgstr ""
+"Verhältnis zwischen dem von der Leuchte abgegebenen Lichtstrom und der von "
+"der Leuchte aufgenommenen Leistung."
+
+#: photometric_viewer/gui/pages/photometry.py:86
+#: photometric_viewer/gui/pages/photometry.py:97
+msgid "Downward flux fraction (DFF)"
+msgstr "Unterer halbräumlicher Lichtstromanteil"
+
+#: photometric_viewer/gui/pages/photometry.py:90
+#: photometric_viewer/gui/pages/photometry.py:104
+msgid ""
+"Ratio of luminous flux emitted by the luminaire in the downward hemisphere "
+"to the luminous flux emitted by the luminaire in all directions."
+msgstr ""
+"Verhältnis des von der Leuchte in dem nach unten gerichteten Halbraum "
+"abgestrahlten Lichtstroms zu dem Gesamtlichtstrom."
 
 #: photometric_viewer/gui/pages/source.py:22
 msgid "Source"
 msgstr "Quelle"
+
+#: photometric_viewer/gui/pages/pdf_export.py:19
+msgid "Export PDF"
+msgstr "PDF exportieren"
+
+#: photometric_viewer/gui/pages/pdf_export.py:37
+msgid "Page setup and metadata"
+msgstr "Seiteneinrichtung und Metadaten"
+
+#: photometric_viewer/gui/pages/pdf_export.py:39
+msgid "Page size"
+msgstr "Papierformat"
+
+#: photometric_viewer/gui/pages/pdf_export.py:44
+msgid "Title"
+msgstr "Titel"
+
+#: photometric_viewer/gui/pages/pdf_export.py:46
+msgid "Author"
+msgstr "Autor"
+
+#: photometric_viewer/gui/pages/pdf_export.py:50
+msgid "Light distribution curve"
+msgstr "Lichtverteilungskurve"
+
+#: photometric_viewer/gui/pages/pdf_export.py:58
+msgid "Custom content"
+msgstr "Benutzerdefinierter Inhalt"
+
+#: photometric_viewer/gui/pages/pdf_export.py:59
+msgid "Custom description"
+msgstr "Benutzerdefinierte Beschreibung"
+
+#: photometric_viewer/gui/pages/pdf_export.py:62
+msgid "Copyright and creator information"
+msgstr "Copyright- und Urheberangaben"
+
+#: photometric_viewer/gui/pages/pdf_export.py:65
+msgid "Custom header"
+msgstr "Benutzerdefinierte Kopfzeile"
+
+#: photometric_viewer/gui/pages/pdf_export.py:67
+msgid "Custom footer"
+msgstr "Benutzerdefinierte Fußzeile"
+
+#: photometric_viewer/gui/pages/pdf_export.py:71
+msgid "Include export tool details"
+msgstr "Details zum Exportwerkzeug einschließen"
+
+#: photometric_viewer/gui/pages/pdf_export.py:72
+msgid "Add the application name, version, author, license, and links"
+msgstr "Fügt Anwendungsname, Version, Autor, Lizenz und Links hinzu"
+
+#: photometric_viewer/gui/pages/pdf_export.py:185
+msgid "Could not export PDF"
+msgstr "PDF-Export fehlgeschlagen"
 
 #: photometric_viewer/gui/widgets/common/badges.py:4
 msgid ""
@@ -617,12 +858,34 @@ msgstr ""
 "nicht genau. Bitte beachten Sie das Datenblatt des Herstellers, falls "
 "vorhanden."
 
-#: photometric_viewer/gui/widgets/common/property_list.py:47
+#: photometric_viewer/gui/widgets/common/property_list.py:18
+#: photometric_viewer/gui/widgets/common/property_list.py:37
 #: photometric_viewer/gui/widgets/luminaire_count/luminaire_count.py:29
 #: photometric_viewer/gui/widgets/luminaire_count/luminaire_count.py:35
 #: photometric_viewer/gui/widgets/source/statusbar.py:91
+#: photometric_viewer/gui/widgets/common/property_list.py:47
 msgid "Unknown"
 msgstr "Unbekannt"
+
+#: photometric_viewer/gui/widgets/content/lamps.py:16
+msgid "Lamps and ballast"
+msgstr "Lampen und Vorschaltgeräte"
+
+#: photometric_viewer/gui/widgets/content/header.py:104
+msgid "No description"
+msgstr "Keine Beschreibung"
+
+#: photometric_viewer/gui/widgets/content/header.py:105
+msgid "No catalog number"
+msgstr "Keine Katalognummer"
+
+#: photometric_viewer/gui/widgets/content/header.py:106
+msgid "No manufacturer"
+msgstr "Kein Hersteller"
+
+#: photometric_viewer/gui/widgets/content/properties.py:23
+msgid "Additional properties"
+msgstr "Zusätzliche Informationen"
 
 #: photometric_viewer/gui/widgets/content/temperature.py:19
 msgid "Low Pressure Sodium Lamp"
@@ -680,10 +943,7 @@ msgstr "Xenonlampe"
 msgid "Overcast sky"
 msgstr "Bedeckter Himmel"
 
-#: photometric_viewer/gui/widgets/content/temperature.py:37
-msgid "Color temperature"
-msgstr "Farbtemperatur"
-
+#: photometric_viewer/gui/widgets/content/temperature.py:41
 #: photometric_viewer/gui/widgets/content/temperature.py:50
 msgid ""
 "Warm White\n"
@@ -692,6 +952,7 @@ msgstr ""
 "Warmweiß\n"
 "(< 3300 K)"
 
+#: photometric_viewer/gui/widgets/content/temperature.py:48
 #: photometric_viewer/gui/widgets/content/temperature.py:57
 msgid ""
 "Neutral White\n"
@@ -700,6 +961,7 @@ msgstr ""
 "Neutralweiß\n"
 "(3300 K ... 5300 K)"
 
+#: photometric_viewer/gui/widgets/content/temperature.py:55
 #: photometric_viewer/gui/widgets/content/temperature.py:64
 msgid ""
 "Cold White\n"
@@ -708,94 +970,72 @@ msgstr ""
 "Kaltweiß\n"
 "(> 5300 K)"
 
+#: photometric_viewer/gui/widgets/content/temperature.py:69
 #: photometric_viewer/gui/widgets/content/temperature.py:78
 msgid "Common light temperatures"
 msgstr "Typische Farbtemperaturen"
 
+#: photometric_viewer/gui/widgets/content/temperature.py:118
 #: photometric_viewer/gui/widgets/content/temperature.py:129
 msgid "Similar to: {} ({})"
 msgstr "Ähnlich wie: {} ({})"
 
-#: photometric_viewer/gui/widgets/content/diagram_highlight_details.py:24
-msgid "Locked"
-msgstr "gesperrt"
-
-#: photometric_viewer/gui/widgets/content/wattage.py:29
-msgid "Wattage"
-msgstr "Leistung"
-
 #: photometric_viewer/gui/widgets/content/wattage.py:44
-msgid "Power consumption"
-msgstr "Stromverbrauch"
-
 #: photometric_viewer/gui/widgets/content/wattage.py:63
 msgid "Utilization (hours per day)"
 msgstr "Betriebsdauer (Stunden pro Tag)"
 
+#: photometric_viewer/gui/widgets/content/wattage.py:65
 #: photometric_viewer/gui/widgets/content/wattage.py:79
 msgid "Annual power consumption"
 msgstr "Stromverbrauch pro Jahr"
 
+#: photometric_viewer/gui/widgets/content/wattage.py:71
 #: photometric_viewer/gui/widgets/content/wattage.py:85
 msgid "Annual cost of operation"
 msgstr "Betriebskosten pro Jahr"
 
-#: photometric_viewer/gui/widgets/content/lamps.py:16
-msgid "Lamps and ballast"
-msgstr "Lampen und Vorschaltgeräte"
-
-#: photometric_viewer/gui/widgets/content/photometry.py:29
-msgid "Photometric properties"
-msgstr "Photometrische Eigenschaften"
-
-#: photometric_viewer/gui/widgets/content/header.py:104
-msgid "No description"
-msgstr "Keine Beschreibung"
-
-#: photometric_viewer/gui/widgets/content/header.py:105
-msgid "No catalog number"
-msgstr "Keine Katalognummer"
-
-#: photometric_viewer/gui/widgets/content/header.py:106
-msgid "No manufacturer"
-msgstr "Kein Hersteller"
-
-#: photometric_viewer/gui/widgets/content/properties.py:23
-msgid "Additional properties"
-msgstr "Zusätzliche Informationen"
-
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:64
 #: photometric_viewer/gui/widgets/ldc_export/file_properties.py:57
 msgid "Size in px"
 msgstr "Größe in Pixel"
 
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:72
 #: photometric_viewer/gui/widgets/ldc_export/file_properties.py:65
 msgid "File type"
 msgstr "Dateityp"
 
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:79
 #: photometric_viewer/gui/widgets/ldc_export/file_properties.py:72
 msgid "Background"
 msgstr "Hintergrund"
 
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:81
 #: photometric_viewer/gui/widgets/ldc_export/file_properties.py:74
 msgid "Solid"
 msgstr "Farbe"
 
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:82
 #: photometric_viewer/gui/widgets/ldc_export/file_properties.py:75
 msgid "Transparent"
 msgstr "Transparent"
 
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:89
 #: photometric_viewer/gui/widgets/ldc_export/file_properties.py:82
 msgid "Curve Appearance"
 msgstr "Erscheinungsbild der Kurve"
 
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:112
 #: photometric_viewer/gui/widgets/ldc_export/file_properties.py:105
 msgid "Variant"
 msgstr "Variante"
 
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:114
 #: photometric_viewer/gui/widgets/ldc_export/file_properties.py:107
 msgid "Bright"
 msgstr "Hell"
 
+#: photometric_viewer/gui/widgets/ldc_export/file_properties.py:115
 #: photometric_viewer/gui/widgets/ldc_export/file_properties.py:108
 msgid "Dark"
 msgstr "Dunkel"
@@ -859,6 +1099,14 @@ msgstr "Neue Datei"
 #: photometric_viewer/gui/widgets/headerbar.py:9
 msgid "Open"
 msgstr "Öffnen"
+
+#: photometric_viewer/gui/widgets/external_file_change_toast.py:13
+msgid "The photometric file has been modified on the disk"
+msgstr ""
+
+#: photometric_viewer/gui/widgets/external_file_change_toast.py:14
+msgid "Undo"
+msgstr ""
 
 #: photometric_viewer/gui/utils/issues/issue_translation.py:133
 msgid "future use"
@@ -1412,6 +1660,7 @@ msgstr "Lichtstärken"
 
 #: photometric_viewer/gui/utils/issues/issue_translation.py:364
 #: photometric_viewer/gui/utils/issues/issue_translation.py:578
+#, python-brace-format
 msgid "Intensity value {value} is negative"
 msgstr "Wert für Lichtstärke {value} ist negativ"
 
@@ -1755,7 +2004,7 @@ msgstr "Die IESNA:LM-63-1995-Kopfzeile ist ungültig: {header}"
 msgid "Recommended metadata key {key} is missing"
 msgstr "Der empfohlene Metadatenschlüssel {key} fehlt"
 
-#: photometric_viewer/gui/window.py:125
+#: photometric_viewer/gui/window.py:138 photometric_viewer/gui/window.py:125
 msgid ""
 "Settings schema could not be loaded. Selected settings will be lost on "
 "restart"
@@ -1763,45 +2012,56 @@ msgstr ""
 "Schema für Einstellungen könnte nicht geladen werden. Eingestellte Werte "
 "werden nach dem Programmende verworfen"
 
-#: photometric_viewer/gui/window.py:238 photometric_viewer/gui/window.py:250
-#: photometric_viewer/gui/window.py:254
+#: photometric_viewer/gui/window.py:254 photometric_viewer/gui/window.py:266
+#: photometric_viewer/gui/window.py:278 photometric_viewer/gui/window.py:238
+#: photometric_viewer/gui/window.py:250
 msgid "Exported as {}"
 msgstr "Exportiert als {}"
 
-#: photometric_viewer/gui/window.py:346
+#: photometric_viewer/gui/window.py:403 photometric_viewer/gui/window.py:346
 msgid "Invalid content of photometric file {}"
 msgstr "Ungültiger Inhalt in der Photometriedatei {}"
 
-#: photometric_viewer/gui/window.py:349
+#: photometric_viewer/gui/window.py:406 photometric_viewer/gui/window.py:349
 msgid "Could not open {}"
 msgstr "Datei {} könnte nich geöffnet werden"
 
-#: photometric_viewer/gui/window.py:476
+#: photometric_viewer/gui/window.py:533 photometric_viewer/gui/window.py:476
 msgid "Unsaved changes"
 msgstr "Ungespeicherte Änderungen"
 
-#: photometric_viewer/gui/window.py:477
+#: photometric_viewer/gui/window.py:534 photometric_viewer/gui/window.py:477
 msgid "Do you want to save changes to the opened file before closing?"
 msgstr ""
 "Möchten Sie die Änderungen an der geöffneten Datei vor dem Schließen "
 "speichern?"
 
-#: photometric_viewer/gui/window.py:480
+#: photometric_viewer/gui/window.py:537 photometric_viewer/gui/window.py:480
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: photometric_viewer/gui/window.py:481
+#: photometric_viewer/gui/window.py:538 photometric_viewer/gui/window.py:481
 msgid "Discard"
 msgstr "Verwerfen"
+
+#: photometric_viewer/gui/widgets/app_menu.py:91
+#: photometric_viewer/gui/widgets/app_menu.py:90
+msgid "Luminaire data sheet (PDF)"
+msgstr "Leuchtendatenblatt (PDF)"
+
+#: photometric_viewer/gui/widgets/content/diagram_highlight_details.py:24
+msgid "Locked"
+msgstr "gesperrt"
+
+#: photometric_viewer/gui/widgets/content/wattage.py:44
+msgid "Power consumption"
+msgstr "Stromverbrauch"
 
 msgid "Open in browser"
 msgstr "Im Webbrowser öffnen"
 
 msgid "Measurement date unknown"
 msgstr "Datum der Messung unbekannt"
-
-msgid "Measurement"
-msgstr "Messung"
 
 msgid "Issues"
 msgstr "Probleme"
@@ -1854,14 +2114,8 @@ msgstr "Allgemeine Informationen"
 msgid "Catalog Number"
 msgstr "Katalognummer"
 
-msgid "Manufacturer"
-msgstr "Hersteller"
-
 msgid "Description"
 msgstr "Beschreibung"
-
-msgid "Date and user"
-msgstr "Datum und Benutzer"
 
 msgid "EULUMDAT file"
 msgstr "EULUMDAT"
@@ -1918,9 +2172,6 @@ msgstr "Als EULUMDAT"
 
 msgid "As IESNA"
 msgstr "Als IESNA"
-
-msgid "Light distribution curve"
-msgstr "Lichtverteilungskurve"
 
 msgid "Luminaire data"
 msgstr "Leuchtendaten"

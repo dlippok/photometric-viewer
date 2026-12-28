@@ -43,7 +43,12 @@ class LdcExportFileProperties:
 
 
 class LdcExportFilePropertiesBox(ListBox):
-    def __init__(self, on_properties_changed=None, on_export_clicked=None):
+    def __init__(
+        self,
+        on_properties_changed=None,
+        on_export_clicked=None,
+        include_file_options=True,
+    ):
         super().__init__(
             css_classes=["boxed-list"],
             selection_mode=SelectionMode.NONE
@@ -53,20 +58,22 @@ class LdcExportFilePropertiesBox(ListBox):
         self.on_properties_changed = on_properties_changed
         self.on_export_clicked = on_export_clicked
 
-        self.file_size_row = Adw.EntryRow(
-            title=_("Size in px"),
-            text=str(self.properties.size_in_px),
-            input_purpose=Gtk.InputPurpose.DIGITS,
-        )
-        self.file_size_row.connect("notify::text", lambda *args: self.update())
-        self.append(self.file_size_row)
+        self.include_file_options = include_file_options
+        if include_file_options:
+            self.file_size_row = Adw.EntryRow(
+                title=_("Size in px"),
+                text=str(self.properties.size_in_px),
+                input_purpose=Gtk.InputPurpose.DIGITS,
+            )
+            self.file_size_row.connect("notify::text", lambda *args: self.update())
+            self.append(self.file_size_row)
 
-        self.file_type_row = Adw.ComboRow(
-            title=_("File type"),
-            model=Gtk.StringList.new(["PNG", "SVG"])
-        )
-        self.file_type_row.connect("notify::selected", lambda *args: self.update())
-        self.append(self.file_type_row)
+            self.file_type_row = Adw.ComboRow(
+                title=_("File type"),
+                model=Gtk.StringList.new(["PNG", "SVG"])
+            )
+            self.file_type_row.connect("notify::selected", lambda *args: self.update())
+            self.append(self.file_type_row)
 
         self.curve_background = Adw.ComboRow(
                 title=_("Background"),
@@ -131,34 +138,40 @@ class LdcExportFilePropertiesBox(ListBox):
         self.display_half_spaces.connect("notify::selected", lambda *args: self.update())
         expander_row.add_row(self.display_half_spaces)
 
-        self.export_button = Button(label=_("Export"))
-        self.export_button.connect("clicked", lambda *args: self.on_export_clicked())
-        export_box = Box(
-            orientation=Gtk.Orientation.HORIZONTAL,
-            spacing=16,
-            margin_top=4,
-            margin_bottom=4,
-            margin_end=4,
-            hexpand=True,
-            halign=Gtk.Align.END
-        )
+        if on_export_clicked:
+            self.export_button = Button(label=_("Export"))
+            self.export_button.connect("clicked", lambda *args: self.on_export_clicked())
+            export_box = Box(
+                orientation=Gtk.Orientation.HORIZONTAL,
+                spacing=16,
+                margin_top=4,
+                margin_bottom=4,
+                margin_end=4,
+                hexpand=True,
+                halign=Gtk.Align.END
+            )
 
-        export_box.append(self.export_button)
-        self.append(export_box)
+            export_box.append(self.export_button)
+            self.append(export_box)
 
     def validate(self):
+        if not self.include_file_options:
+            return True
+
         valid = True
 
         file_size = self.file_size_row.get_text()
         if not file_size.isdigit() or int(file_size) < MIN_LDC_SIZE or int(file_size) > MAX_LDC_SIZE:
             self.file_size_row.set_state_flags(Gtk.StateFlags.INCONSISTENT, True)
-            self.export_button.set_sensitive(False)
+            if hasattr(self, "export_button"):
+                self.export_button.set_sensitive(False)
             self.file_size_row.set_css_classes(["error"])
             valid = False
         else:
             self.file_size_row.set_css_classes([])
 
-        self.export_button.set_sensitive(valid)
+        if hasattr(self, "export_button"):
+            self.export_button.set_sensitive(valid)
         return valid
 
     def update(self):
@@ -167,8 +180,9 @@ class LdcExportFilePropertiesBox(ListBox):
         if not is_valid:
             return
 
-        self.properties.size_in_px = int(self.file_size_row.get_text())
-        self.properties.file_type = LdcExportFileType(self.file_type_row.get_selected())
+        if self.include_file_options:
+            self.properties.size_in_px = int(self.file_size_row.get_text())
+            self.properties.file_type = LdcExportFileType(self.file_type_row.get_selected())
 
         self._update_theme()
 
