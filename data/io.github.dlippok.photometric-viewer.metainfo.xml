@@ -132,6 +132,13 @@
     </requires>
 
     <releases>
+        <release version="3.7.0" date="2026-12-28">
+           <description>
+                <p>Adds luminaire data-sheet PDF export, including configurable report details and localized output, and automatically reloads opened photometric files when they change externally.</p>
+                <p xml:lang="de">Fügt den PDF-Export von Leuchten-Datenblättern hinzu, einschließlich anpassbarer Berichtdetails und lokalisierter Ausgabe, und lädt geöffnete photometrische Dateien bei externen Änderungen automatisch neu.</p>
+                <p xml:lang="pl">Dodaje eksport arkusza danych oprawy do PDF, obejmujący konfigurowalne szczegóły raportu i zlokalizowane dane wyjściowe, oraz automatycznie przeładowuje otwarte pliki fotometryczne po ich zmianie zewnętrznej.</p>
+           </description>
+        </release>
         <release version="3.6.0" date="2026-10-17">
            <description>
                 <p>Adds validation issues for IES and EULUMDAT files, keyboard shortcuts, and a redesigned luminaire information header.</p>
