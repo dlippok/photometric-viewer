@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 00:53+0100\n"
+"POT-Creation-Date: 2026-12-28 16:24+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -381,22 +381,31 @@ msgstr ""
 msgid "Export light distribution curve"
 msgstr ""
 
+#: photometric_viewer/gui/dialogs/shortcuts.py:35
+msgid "Export Luminaire data sheet as PDF"
+msgstr ""
+
+#: photometric_viewer/gui/dialogs/shortcuts.py:38
 #: photometric_viewer/gui/dialogs/shortcuts.py:37
 msgid "Application"
 msgstr ""
 
+#: photometric_viewer/gui/dialogs/shortcuts.py:39
 #: photometric_viewer/gui/dialogs/shortcuts.py:38
 msgid "New window"
 msgstr ""
 
+#: photometric_viewer/gui/dialogs/shortcuts.py:40
 #: photometric_viewer/gui/dialogs/shortcuts.py:39
 msgid "Close window"
 msgstr ""
 
+#: photometric_viewer/gui/dialogs/shortcuts.py:41
 #: photometric_viewer/gui/dialogs/shortcuts.py:40
 msgid "Preferences"
 msgstr ""
 
+#: photometric_viewer/gui/dialogs/shortcuts.py:42
 #: photometric_viewer/gui/dialogs/shortcuts.py:41
 msgid "Keyboard shortcuts"
 msgstr ""
@@ -1066,11 +1075,6 @@ msgstr ""
 
 #: photometric_viewer/gui/widgets/headerbar.py:9
 msgid "Open"
-msgstr ""
-
-#: photometric_viewer/gui/widgets/app_menu.py:91
-#: photometric_viewer/gui/widgets/app_menu.py:90
-msgid "Luminaire data sheet (PDF)"
 msgstr ""
 
 #: photometric_viewer/gui/widgets/external_file_change_toast.py:13
@@ -1965,6 +1969,11 @@ msgstr ""
 
 #: photometric_viewer/gui/window.py:538 photometric_viewer/gui/window.py:481
 msgid "Discard"
+msgstr ""
+
+#: photometric_viewer/gui/widgets/app_menu.py:91
+#: photometric_viewer/gui/widgets/app_menu.py:90
+msgid "Luminaire data sheet (PDF)"
 msgstr ""
 
 #: photometric_viewer/gui/widgets/content/diagram_highlight_details.py:24

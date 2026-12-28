@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 1.0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 00:53+0100\n"
+"POT-Creation-Date: 2026-12-28 16:24+0100\n"
 "PO-Revision-Date: 2024-08-19 22:44+0200\n"
 "Last-Translator: Damian Lippok <mail.dalee@gmail.com>\n"
 "Language-Team: Polish <mail.dalee@gmail.com>\n"
@@ -384,22 +384,31 @@ msgstr "Eksportuj jako plik fotometryczny"
 msgid "Export light distribution curve"
 msgstr "Eksportuj krzywą światłości"
 
+#: photometric_viewer/gui/dialogs/shortcuts.py:35
+msgid "Export Luminaire data sheet as PDF"
+msgstr "Eksportuj kartę danych oprawy jako PDF"
+
+#: photometric_viewer/gui/dialogs/shortcuts.py:38
 #: photometric_viewer/gui/dialogs/shortcuts.py:37
 msgid "Application"
 msgstr "Aplikacja"
 
+#: photometric_viewer/gui/dialogs/shortcuts.py:39
 #: photometric_viewer/gui/dialogs/shortcuts.py:38
 msgid "New window"
 msgstr "Nowe okno"
 
+#: photometric_viewer/gui/dialogs/shortcuts.py:40
 #: photometric_viewer/gui/dialogs/shortcuts.py:39
 msgid "Close window"
 msgstr "Zamknij okno"
 
+#: photometric_viewer/gui/dialogs/shortcuts.py:41
 #: photometric_viewer/gui/dialogs/shortcuts.py:40
 msgid "Preferences"
 msgstr "Ustawienia"
 
+#: photometric_viewer/gui/dialogs/shortcuts.py:42
 #: photometric_viewer/gui/dialogs/shortcuts.py:41
 msgid "Keyboard shortcuts"
 msgstr "Skróty klawiszowe"
@@ -1090,11 +1099,6 @@ msgstr "Nowy Plik"
 #: photometric_viewer/gui/widgets/headerbar.py:9
 msgid "Open"
 msgstr "Otwórz"
-
-#: photometric_viewer/gui/widgets/app_menu.py:91
-#: photometric_viewer/gui/widgets/app_menu.py:90
-msgid "Luminaire data sheet (PDF)"
-msgstr "Karta danych oprawy (PDF)"
 
 #: photometric_viewer/gui/widgets/external_file_change_toast.py:13
 msgid "The photometric file has been modified on the disk"
@@ -2034,6 +2038,11 @@ msgstr "Anuluj"
 #: photometric_viewer/gui/window.py:538 photometric_viewer/gui/window.py:481
 msgid "Discard"
 msgstr "Odrzuć"
+
+#: photometric_viewer/gui/widgets/app_menu.py:91
+#: photometric_viewer/gui/widgets/app_menu.py:90
+msgid "Luminaire data sheet (PDF)"
+msgstr "Karta danych oprawy (PDF)"
 
 #: photometric_viewer/gui/widgets/content/diagram_highlight_details.py:24
 msgid "Locked"
